@@ -1,8 +1,8 @@
 #include "tuneradapt.h"
 #include "at24cxx.h"
+#include "soft_i2c.h"
 #include "systick.h"
 
-bool IIC_WriteByte(uint8_t Data);
 extern uint16_t nBLBaseline;
 extern volatile uint16_t irc40k_value;
 
@@ -249,127 +249,17 @@ uint16_t rtc_calibration(void)
 
 /**************************************************************************************/
 
-//1即是1/4个周期
-static void IIC_Delay(uint8_t i)
-{
-	uint8_t cnt = 3;
-	while(i--)
-	{
-		cnt = 3;
-		while(cnt--);
-	}
-}
+//PB10,11 -> SCL,SDA，收音芯片和耳放共用
+static const SoftI2C TunerBus = { GPIOB, GPIO_PIN_10, GPIO_PIN_11 };
 
-bool IIC_Start(uint8_t addr)
+void I2C_Transmit(uint8_t addr, const uint8_t *data, uint16_t size)
 {
-	IIC_SDA(0);
-	IIC_Delay(4);
-	IIC_SCL(0);
-	return IIC_WriteByte(addr);
-}
-
-bool IIC_Restart(uint8_t addr)
-{
-	IIC_Delay(4);
-	IIC_SDA(1);
-	IIC_Delay(4);
-	IIC_SCL(1);
-	IIC_Delay(4);
-	return IIC_Start(addr);
-}
-
-void IIC_Stop(void)
-{
-	IIC_SDA(0);
-	IIC_Delay(4);
-	IIC_SCL(1);
-	IIC_Delay(4);
-	IIC_SDA(1);
-	IIC_Delay(4);
-}
-
-bool IIC_WriteByte(uint8_t Data)
-{
-	
-	for (uint8_t m = 0x80; m != 0; m >>= 1)
-	{
-		// 循环进来的时候SCL必定是LOW，出去的时候也是
-		IIC_Delay(1);
-		(m & Data) ? IIC_SDA(1) : IIC_SDA(0);
-		IIC_Delay(1);
-		IIC_SCL(1);
-		IIC_Delay(2);
-		IIC_SCL(0);
-	}
-	IIC_Delay(1);
-	IIC_SDA(1);// 释放总线，为了接收ACK
-	IIC_Delay(1);
-	uint8_t rtn = READ_SDA;
-	IIC_SCL(1);
-	IIC_Delay(2);
-	IIC_SCL(0);
-	IIC_SDA(0);
-	return rtn == 0;
-}
-
-uint8_t IIC_ReadByte(bool last)
-{
-	uint8_t b = 0;
-	IIC_SDA(1);// 释放总线，接收数据
-	for (uint8_t count = 0; count < 8; count++)
-	{
-		// 循环进来的时候SCL必定是LOW，出去的时候也是
-		b <<= 1;
-		IIC_Delay(2);
-		IIC_SCL(1);
-		IIC_Delay(1);
-		while (!READ_SCL); // 应对I2C Clock Stretching
-		if (READ_SDA) b |= 0x01;
-		IIC_Delay(1);
-		IIC_SCL(0);
-	}
-	(last) ? IIC_SDA(1) : IIC_SDA(0);
-	IIC_Delay(2);
-	IIC_SCL(1);
-	IIC_Delay(2);
-	IIC_SCL(0);
-	IIC_SDA(0);
-	return b;
-}
-
-//true -> ack
-bool I2C_Check(uint8_t addr)
-{
-	bool state = FALSE;
-	state = IIC_Start(addr&0xFE);
-	IIC_Stop();
-	return state;
-}
-
-void I2C_Transmit(uint8_t addr, uint8_t *data, uint16_t size)
-{
-	IIC_Start(addr&0xFE);
-	
-	for(uint16_t i = 0;i<size;i++)
-	{
-		IIC_WriteByte(data[i]);
-	}
-	
-	IIC_Stop();
+	SoftI2C_Write(&TunerBus, addr, data, size);
 }
 
 void I2C_Receive(uint8_t addr, uint8_t *data, uint16_t size)
 {
-	uint16_t i = 0;
-	IIC_Start(addr|0x01);
-	
-	for(i = 0;i<size-1;i++)
-	{
-		data[i] = IIC_ReadByte(0);
-	}
-	data[i] = IIC_ReadByte(1);
-	
-	IIC_Stop();
+	SoftI2C_Read(&TunerBus, addr, data, size);
 }
 
 /**************************************************************************************/
@@ -388,11 +278,10 @@ void EEPROM_WriteCH(uint8_t band,uint16_t len,uint16_t * data)
 		temp[2*i + 2] = (uint8_t)(tempdata);
 	}
 	
-	eeprom_init(band);
 	if(band == 0)
-		eeprom_write(0x80, temp, 128U);
+		eeprom_write(band, 0x80, temp, 128U);
 	else
-		eeprom_write(0x00, temp, 256U);
+		eeprom_write(band, 0x00, temp, 256U);
 }
 
 
@@ -401,14 +290,13 @@ uint8_t EEPROM_ReadCH(uint8_t band, uint16_t *data)
 	uint16_t i = 0;
 	uint8_t tempdata[256] = {0};
 	
-	eeprom_init(band);
 	if(band == 0)	//LW
 	{
-		eeprom_read(0x80, tempdata, 128U);
+		eeprom_read(band, 0x80, tempdata, 128U);
 	}
 	else
 	{
-		eeprom_read(0x00, tempdata, 256U);
+		eeprom_read(band, 0x00, tempdata, 256U);
 	}
 	
 	if(tempdata[0] > 100)

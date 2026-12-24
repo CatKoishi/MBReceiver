@@ -576,6 +576,11 @@
               <FilePath>..\hardware\tuneradapt.c</FilePath>
             </File>
             <File>
+              <FileName>soft_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\hardware\soft_i2c.c</FilePath>
+            </File>
+            <File>
               <FileName>at24cxx.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\hardware\at24cxx.c</FilePath>

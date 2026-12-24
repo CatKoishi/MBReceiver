@@ -12,6 +12,7 @@
 
 #include "gd32f10x.h"
 #include "font.h"
+#include "soft_i2c.h"
 #include "sim.h"
 
 /* 固件入口和中断服务函数 */
@@ -346,6 +347,7 @@ void delay_ms(uint32_t count)
 		tick();
 }
 void delay_us(uint32_t count) { (void)count; }
+void delay_cycles(uint32_t count) { (void)count; }
 void systick_config(void) {}
 
 /* --------------------------------------------------------------- LCD 显示 */
@@ -452,7 +454,7 @@ static void bus_enter(void)
 		tick();
 }
 
-void I2C_Transmit(uint8_t addr, uint8_t *d, uint16_t n)
+static void tuner_bus_write(uint8_t addr, const uint8_t *d, uint16_t n)
 {
 	bus_enter();
 	if (addr == 0x9A) {
@@ -507,7 +509,7 @@ static const sim_station_t *station(void)
 	return NULL;
 }
 
-void I2C_Receive(uint8_t addr, uint8_t *d, uint16_t n)
+static void tuner_bus_read(uint8_t addr, uint8_t *d, uint16_t n)
 {
 	uint16_t r[8] = { 0 };
 	const sim_station_t *s = station();
@@ -542,7 +544,6 @@ void I2C_Receive(uint8_t addr, uint8_t *d, uint16_t n)
 /* --------------------------------------------------------------- EEPROM */
 
 uint8_t sim_eeprom[4][256];
-static int ee_block;
 static uint32_t ee_busy_until;
 static volatile int ee_depth;
 
@@ -559,10 +560,18 @@ void sim_eeprom_defaults(void)
 	memcpy(sim_eeprom[0] + 64, nv, sizeof nv);
 }
 
-void eeprom_init(uint8_t block) { ee_block = block; }
-
-static void ee_page_write(uint8_t addr, const uint8_t *data, int n)
+/* 写入周期内芯片不应答 */
+static bool ee_ready(int block, int addr)
 {
+	if (now_ms >= ee_busy_until)
+		return true;
+	logf_("EEPROM BUSY %d:%d\n", block, addr);
+	return false;
+}
+
+static bool ee_write(int block, const uint8_t *d, int n)
+{
+	bool ok;
 	if (++ee_depth > 1)
 		collisions++;
 	if (sim_rtc_inside_eeprom) {
@@ -570,36 +579,60 @@ static void ee_page_write(uint8_t addr, const uint8_t *data, int n)
 		rtc_fire();
 	}
 	activity++;
-	if (now_ms < ee_busy_until) { /* 上一次写入周期未结束，芯片不应答 */
-		logf_("EEPROM BUSY %d:%d\n", ee_block, addr);
-	} else {
-		logf_("EEPROM %d:%d", ee_block, addr);
-		for (int i = 0; i < n; i++) {
-			sim_eeprom[ee_block][(addr & 0xF0) | ((addr + i) & 0x0F)] = data[i];
-			logf_(" %02X", data[i]);
+	ok = ee_ready(block, d[0]);
+	if (ok) {
+		logf_("EEPROM %d:%d", block, d[0]);
+		for (int i = 1; i < n; i++) {
+			sim_eeprom[block][(d[0] & 0xF0) | ((d[0] + i - 1) & 0x0F)] = d[i];
+			logf_(" %02X", d[i]);
 		}
 		logf_("\n");
 		ee_busy_until = now_ms + 5;
 	}
 	ee_depth--;
+	return ok;
 }
 
-void eeprom_byte_write(uint8_t addr, uint8_t *data, uint8_t size) { ee_page_write(addr, data, size); }
+/* --------------------------------------------------------------- I2C 总线 */
 
-void eeprom_write(uint8_t addr, uint8_t *data, uint16_t size)
+static bool is_eeprom(const SoftI2C *bus, uint8_t addr)
 {
-	for (int off = 0; off < size; off += 16) {
-		if (now_ms < ee_busy_until)
-			now_ms = ee_busy_until; /* 驱动在每页之前等待写入周期 */
-		ee_page_write((uint8_t)(addr + off), data + off, size - off > 16 ? 16 : size - off);
-	}
+	if (bus->port == GPIOB && bus->scl == GPIO_PIN_8 && bus->sda == GPIO_PIN_9 && (addr & 0xF8) == 0xA0)
+		return true;
+	if (bus->port != GPIOB || bus->scl != GPIO_PIN_10 || bus->sda != GPIO_PIN_11)
+		die("I2C access on unknown pins");
+	return false;
 }
 
-void eeprom_read(uint8_t addr, uint8_t *data, uint16_t size)
+bool SoftI2C_Write(const SoftI2C *bus, uint8_t addr, const uint8_t *data, uint16_t size)
 {
+	if (is_eeprom(bus, addr))
+		return ee_write((addr >> 1) & 3, data, size);
+	tuner_bus_write(addr, data, size);
+	return true;
+}
+
+bool SoftI2C_Read(const SoftI2C *bus, uint8_t addr, uint8_t *data, uint16_t size)
+{
+	if (is_eeprom(bus, addr))
+		die("EEPROM read without address");
+	tuner_bus_read(addr | 1, data, size);
+	return true;
+}
+
+bool SoftI2C_ReadReg(const SoftI2C *bus, uint8_t addr, uint8_t reg, uint8_t *data, uint16_t size)
+{
+	int block = (addr >> 1) & 3;
+	if (!is_eeprom(bus, addr))
+		die("register read from tuner bus");
 	activity++;
+	if (!ee_ready(block, reg)) {
+		memset(data, 0xFF, size);
+		return false;
+	}
 	for (int i = 0; i < size; i++)
-		data[i] = sim_eeprom[ee_block][(uint8_t)(addr + i)];
+		data[i] = sim_eeprom[block][(uint8_t)(reg + i)];
+	return true;
 }
 
 /* ------------------------------------------------------------ 其余外设 */

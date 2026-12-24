@@ -19,14 +19,11 @@
 
 /****************************************************************/
 
-void lcd_delay(uint16_t time)
-{    
-   uint16_t i=0;  
-   while(time--)
-   {
-      i=15;
-      while(i--) ;    
-   }
+//等待最后1字节移位输出完成，之后才能拉高CS或改变DC
+static void lcd_wait_sent(void)
+{
+	while(RESET == spi_i2s_flag_get(SPI1, SPI_FLAG_TBE));
+	while(SET == spi_i2s_flag_get(SPI1, SPI_FLAG_TRANS));
 }
 
 /****************************************************************/
@@ -42,7 +39,7 @@ void transfer_command(uint8_t cmd)
 	DC_PIN_LOW
 	while(RESET == spi_i2s_flag_get(SPI1, SPI_FLAG_TBE));
 	spi_i2s_data_transmit(SPI1, cmd);
-	lcd_delay(1);
+	lcd_wait_sent();
 	CS_PIN_HIGH
 }
 
@@ -57,7 +54,7 @@ void transfer_data(uint8_t data)
 	DC_PIN_HIGH
 	while(RESET == spi_i2s_flag_get(SPI1, SPI_FLAG_TBE));
 	spi_i2s_data_transmit(SPI1, data);
-	lcd_delay(1);
+	lcd_wait_sent();
 	CS_PIN_HIGH
 }
 
@@ -77,7 +74,7 @@ void transfer_muilt_data(uint8_t * data, uint16_t length)
 		while(RESET == spi_i2s_flag_get(SPI1, SPI_FLAG_TBE));
 		spi_i2s_data_transmit(SPI1, data[i]);
 	}
-	lcd_delay(2);
+	lcd_wait_sent();
 	CS_PIN_HIGH
 	
 }

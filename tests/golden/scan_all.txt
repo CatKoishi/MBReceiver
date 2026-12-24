@@ -140,7 +140,7 @@ CMD 32 1: 4 9130
 screen C203C726 backlight 515
 CMD 32 1: 1 10170
 ## sim_press(KEY_MENU)
-screen DB7F889D backlight 515
+screen 43C4C853 backlight 515
 EEPROM 0:0 56 32 00 0F 00 00 7F 03 00 00 00 01 01 01 01 00
 EEPROM 0:16 FF 00 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
@@ -153,7 +153,7 @@ CMD 32 1: 1 10360
 CMD 32 10: 1 2360 1000 1000
 VOL 92
 ## sim_long_press(KEY_STEP)
-screen 83D1164C backlight 515
+screen 8C9D006A backlight 515
 CMD 33 1: 1 144
 ## menu(3)
 screen 28E3254D backlight 515
@@ -178,7 +178,7 @@ screen 9BF3D225 backlight 515
 ## sim_press(KEY_MENU)
 screen ECB62056 backlight 515
 ## sim_press(KEY_MENU)
-screen 41CBCC78 backlight 515
+screen 0AD173F6 backlight 515
 EEPROM 0:0 56 32 00 0F 00 00 7F 03 00 00 00 01 01 01 01 00
 EEPROM 0:16 FF 00 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
@@ -192,7 +192,7 @@ CMD 33 1: 1 198
 screen C203C726 backlight 515
 CMD 33 1: 1 144
 ## sim_press(KEY_MENU)
-screen 41CBCC78 backlight 515
+screen 0AD173F6 backlight 515
 EEPROM 0:0 56 32 00 0F 00 00 7F 03 00 00 00 01 01 01 01 00
 EEPROM 0:16 FF 00 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
@@ -383,12 +383,12 @@ CMD 32 1: 4 9130
 screen C203C726 backlight 515
 CMD 32 1: 1 10360
 ## sim_press(KEY_MENU)
-screen 2A16B033 backlight 515
+screen 0539667D backlight 515
 EEPROM 0:0 56 32 00 0F 00 00 7F 03 00 00 00 01 01 01 01 00
 EEPROM 0:16 FF 01 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## sim_long_press(KEY_DOWN)
-screen 0539667D backlight 515
+screen 2A16B033 backlight 515
 VOL 80
 CMD 32 10: 1 2360 1000 1000
 SEARCH 32: 10370..10800 x44
@@ -612,7 +612,7 @@ screen 4E078CB4 backlight 515
 ## sim_press(KEY_MENU)
 screen ECB62056 backlight 515
 ## sim_press(KEY_MENU)
-screen 0539667D backlight 515
+screen 2A16B033 backlight 515
 EEPROM 0:0 56 32 00 0F 00 00 7F 03 00 00 00 01 01 01 01 00
 EEPROM 0:16 FF 02 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
@@ -626,7 +626,7 @@ CMD 32 1: 4 9130
 screen C203C726 backlight 515
 CMD 32 1: 1 10360
 ## sim_press(KEY_MENU)
-screen 0539667D backlight 515
+screen 2A16B033 backlight 515
 EEPROM 0:0 56 32 00 0F 00 00 7F 03 00 00 00 01 01 01 01 00
 EEPROM 0:16 FF 02 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
@@ -850,7 +850,7 @@ CMD 33 1: 1 11800
 CMD 33 10: 0 40
 VOL 92
 ## sim_long_press(KEY_STEP)
-screen 0539667D backlight 515
+screen 2A16B033 backlight 515
 CMD 32 1: 1 10360
 ## menu(3)
 screen 69111270 backlight 515
@@ -859,7 +859,7 @@ screen 69111270 backlight 515
 ## sim_press(KEY_MENU)
 screen ECB62056 backlight 515
 ## sim_press(KEY_MENU)
-screen 3AC35D19 backlight 515
+screen 7E684ECF backlight 515
 EEPROM 0:0 56 32 00 0F 00 00 7F 03 00 00 00 01 01 01 01 00
 EEPROM 0:16 FF 02 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10

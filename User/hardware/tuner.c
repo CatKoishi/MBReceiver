@@ -315,8 +315,7 @@ void EEPROM_Save_Setting(void)
 		data[38] = (uint8_t)(nSleepTime);
 	}
 	
-	eeprom_init(0);
-	eeprom_write(0x00, data, 39);
+	eeprom_write(0, 0x00, data, 39);
 }
 
 
@@ -327,8 +326,7 @@ bool EEPROM_Dump_Setting(void)
 	uint8_t nvdata[10];
 	
 	uint16_t tempdata = 0;
-	eeprom_init(0);
-	eeprom_read(0x00, data, 39U);
+	eeprom_read(0, 0x00, data, 39U);
 	
 	if(data[0] == 0x56)
 	{
@@ -373,8 +371,7 @@ bool EEPROM_Dump_Setting(void)
 		state = true;
 	}
 	
-	eeprom_init(0);
-	eeprom_read(64, nvdata, 10U);
+	eeprom_read(0, 64, nvdata, 10U);
 	if(nvdata[0] <= 3)
 	{
 		nBandMode = nvdata[0];
@@ -2878,8 +2875,7 @@ static void RTCTask(void)
 	uint8_t temp[2] = {0};
 	if(nvband != nBandMode)
 	{
-		eeprom_init(0);
-		eeprom_write(64,&nBandMode,1);
+		eeprom_write(0, 64,&nBandMode,1);
 		nvband = nBandMode;
 	}
 	
@@ -2887,8 +2883,7 @@ static void RTCTask(void)
 	{
 		temp[0]  = (uint8_t)(nBandFreq[BAND_LW] >> 8);
 		temp[1]  = (uint8_t)(nBandFreq[BAND_LW]);
-		eeprom_init(0);
-		eeprom_write(65,temp,2);
+		eeprom_write(0, 65,temp,2);
 		nvfreq[BAND_LW] = nBandFreq[BAND_LW];
 	}
 	
@@ -2896,8 +2891,7 @@ static void RTCTask(void)
 	{
 		temp[0]  = (uint8_t)(nBandFreq[BAND_MW] >> 8);
 		temp[1]  = (uint8_t)(nBandFreq[BAND_MW]);
-		eeprom_init(0);
-		eeprom_write(67,temp,2);
+		eeprom_write(0, 67,temp,2);
 		nvfreq[BAND_MW] = nBandFreq[BAND_MW];
 	}
 	
@@ -2905,8 +2899,7 @@ static void RTCTask(void)
 	{
 		temp[0]  = (uint8_t)(nBandFreq[BAND_SW] >> 8);
 		temp[1]  = (uint8_t)(nBandFreq[BAND_SW]);
-		eeprom_init(0);
-		eeprom_write(69,temp,2);
+		eeprom_write(0, 69,temp,2);
 		nvfreq[BAND_SW] = nBandFreq[BAND_SW];
 	}
 	
@@ -2914,15 +2907,13 @@ static void RTCTask(void)
 	{
 		temp[0]  = (uint8_t)(nBandFreq[BAND_FM] >> 8);
 		temp[1]  = (uint8_t)(nBandFreq[BAND_FM]);
-		eeprom_init(0);
-		eeprom_write(71,temp,2);
+		eeprom_write(0, 71,temp,2);
 		nvfreq[BAND_FM] = nBandFreq[BAND_FM];
 	}
 	
 	if(nvvol != nVolume)
 	{
-		eeprom_init(0);
-		eeprom_write(73,&nVolume,1);
+		eeprom_write(0, 73,&nVolume,1);
 		nvvol = nVolume;
 	}
 }

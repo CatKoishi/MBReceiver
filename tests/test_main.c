@@ -24,36 +24,79 @@ void test_fail(const char *file, int line, const char *msg)
 	failures++;
 }
 
+struct run {
+	test_t *t;
+	pid_t pid;
+	FILE *out;
+};
+
+static struct run start(test_t *t)
+{
+	struct run r = { t, 0, tmpfile() };
+	fflush(stdout);
+	r.pid = fork();
+	if (r.pid == 0) {
+		dup2(fileno(r.out), 1);
+		dup2(fileno(r.out), 2);
+		alarm(120);
+		t->fn();
+		fflush(stdout);
+		_exit(failures ? 1 : 0);
+	}
+	return r;
+}
+
+/* 打印结果，返回是否失败 */
+static int report(struct run *r, int st)
+{
+	int ok = WIFEXITED(st) && WEXITSTATUS(st) == 0, c;
+	rewind(r->out);
+	while ((c = fgetc(r->out)) != EOF)
+		putchar(c);
+	fclose(r->out);
+	printf("%s %s", ok ? "ok  " : "FAIL", r->t->name);
+	if (WIFSIGNALED(st))
+		printf(" (signal %d)", WTERMSIG(st));
+	printf("\n");
+	return !ok;
+}
+
 int main(int argc, char **argv)
 {
+	enum { MAX_JOBS = 16 };
+	struct run jobs[MAX_JOBS];
 	const char *filter = "";
-	int total = 0, failed = 0;
+	int total = 0, failed = 0, running = 0;
+	long max = sysconf(_SC_NPROCESSORS_ONLN);
+
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "-u"))
 			test_update_golden = 1;
 		else
 			filter = argv[i];
 	}
-	setvbuf(stdout, NULL, _IOLBF, 0);
-	for (test_t *t = tests; t; t = t->next) {
-		if (!strstr(t->name, filter))
+	max = max < 1 ? 1 : max > MAX_JOBS ? MAX_JOBS : max;
+
+	for (test_t *t = tests; t || running;) {
+		if (t && !strstr(t->name, filter)) {
+			t = t->next;
 			continue;
-		total++;
-		pid_t pid = fork();
-		if (pid == 0) {
-			alarm(120);
-			t->fn();
-			fflush(stdout);
-			_exit(failures ? 1 : 0);
 		}
-		int st = 0;
-		waitpid(pid, &st, 0);
-		int ok = WIFEXITED(st) && WEXITSTATUS(st) == 0;
-		printf("%s %s", ok ? "ok  " : "FAIL", t->name);
-		if (WIFSIGNALED(st))
-			printf(" (signal %d)", WTERMSIG(st));
-		printf("\n");
-		failed += !ok;
+		if (t && running < max) {
+			jobs[running++] = start(t);
+			total++;
+			t = t->next;
+			continue;
+		}
+		int st;
+		pid_t pid = wait(&st);
+		for (int i = 0; i < running; i++) {
+			if (jobs[i].pid == pid) {
+				failed += report(&jobs[i], st);
+				jobs[i] = jobs[--running];
+				break;
+			}
+		}
 	}
 	printf("%d of %d failed\n", failed, total);
 	return failed || !total;

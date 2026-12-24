@@ -8,6 +8,7 @@ set(APP_SOURCES
   User/gd32f10x_it.c
   User/hardware/tuner.c
   User/hardware/tuneradapt.c
+  User/hardware/soft_i2c.c
   User/hardware/at24cxx.c
   User/hardware/LCD19264.c
   User/hardware/font8.c

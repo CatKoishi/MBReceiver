@@ -3,14 +3,6 @@
 
 #include "gd32f10x.h"
 
-//=========【配置I2C总线的信号读写】========
-/* 设置SCL和SDA输出，读取电平 */
-#define IIC_SCL(n) ( n ? (GPIO_BOP(GPIOB) = GPIO_PIN_10) : (GPIO_BC(GPIOB) = GPIO_PIN_10))
-#define IIC_SDA(n) ( n ? (GPIO_BOP(GPIOB) = GPIO_PIN_11) : (GPIO_BC(GPIOB) = GPIO_PIN_11))
-#define READ_SCL	gpio_input_bit_get(GPIOB,GPIO_PIN_10)
-#define READ_SDA	gpio_input_bit_get(GPIOB,GPIO_PIN_11)
-//==========================================
-
 uint32_t myabs(int32_t number);
 
 void EXTI_Enable(void);
@@ -28,8 +20,7 @@ void rtc_set_time(uint32_t time);
 void rtc_set_alarm(uint32_t alarm);
 uint16_t rtc_calibration(void);
 
-bool I2C_Check(uint8_t addr);
-void I2C_Transmit(uint8_t addr, uint8_t *data, uint16_t size);
+void I2C_Transmit(uint8_t addr, const uint8_t *data, uint16_t size);
 void I2C_Receive(uint8_t addr, uint8_t *data, uint16_t size);
 
 void EEPROM_WriteCH(uint8_t band,uint16_t len,uint16_t * data);
