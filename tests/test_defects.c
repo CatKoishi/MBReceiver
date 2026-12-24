@@ -159,3 +159,38 @@ TEST(stopped_scan_shows_stop)
 	CHECK(sim_screen_has("STOP"));
 	CHECK_EQ(sim_eeprom[3][0], 1); /* 停止前已搜到 88.00 */
 }
+
+TEST(delete_last_channel_selects_previous)
+{
+	static const uint16_t f[] = { 8800, 9500 };
+	sim_eeprom_defaults();
+	store_fm_channels(2, f);
+	sim_boot();
+	open_menu(4);
+	sim_turn_left_knob(1);
+	CHECK_EQ(sim_tuned_freq(), 9500);
+	sim_long_press(KEY_OK);
+	CHECK_EQ(sim_eeprom[3][0], 1);
+	CHECK_EQ(sim_tuned_freq(), 8800);
+	CHECK_EQ(sim_tune_count(0), 0);
+}
+
+TEST(delete_only_channel_leaves_empty_list)
+{
+	static const uint16_t f[] = { 8800 };
+	sim_eeprom_defaults();
+	store_fm_channels(1, f);
+	sim_boot();
+	open_menu(4);
+	sim_long_press(KEY_OK);
+	CHECK_EQ(sim_eeprom[3][0], 0);
+	CHECK(sim_screen_has("Empty Memory!"));
+	sim_turn_left_knob(2);
+	CHECK_EQ(sim_tune_count(0), 0);
+	sim_press(KEY_MENU);
+	sim_press(KEY_MENU);
+	sim_run(200);
+	CHECK_EQ(sim_tuned_freq(), 10170);
+	sim_press(KEY_DOWN); /* 没有存台时不应改变频率 */
+	CHECK_EQ(sim_tuned_freq(), 10170);
+}

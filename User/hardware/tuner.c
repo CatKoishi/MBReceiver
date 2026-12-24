@@ -2064,24 +2064,23 @@ void MenuTune()
 	
 }
 
+//没有存台时的提示，按MENU键返回
+static void MenuMemoryEmpty(void)
+{
+	DispFill(1,1,192,64,0);
+	DispString(1,9,"Empty Memory!",&Font8);
+	DispString(3,9,"Searching at Tuning Submenu",&Font8);
+	DispString(5,9,"Press Menu Key to Exit...",&Font8);
+	while(Mkey == 0);
+	flush_key();
+}
+
 void MenuMemory()
 {
 	uint8_t MemSel = 1;
 	if(nBandChNum[nBandMode] == 0)
 	{
-		DispFill(1,1,192,64,0);
-		DispString(1,9,"Empty Memory!",&Font8);
-		DispString(3,9,"Searching at Tuning Submenu",&Font8);
-		DispString(5,9,"Press Menu Key to Exit...",&Font8);
-		while(1)
-		{
-			if(Mkey != 0)
-			{
-				lcode = 0;
-				Lkey = 0, Mkey = 0, Ukey = 0, Dkey = 0, Okey = 0;
-				break;
-			}
-		}
+		MenuMemoryEmpty();
 		return;
 	}
 	GUI_Menu_Memory(MemSel, nBandMode, nBandChNum[nBandMode], nChannelFreq[nBandMode], true);
@@ -2108,6 +2107,15 @@ void MenuMemory()
 			if(Okey == 2)
 			{
 				DeleteChannel(MemSel);
+				if(nBandChNum[nBandMode] == 0)
+				{
+					nBandCh[nBandMode] = 0;
+					TuneFreq(nBandFreq[nBandMode], Preset);
+					MenuMemoryEmpty();
+					return;
+				}
+				if(MemSel > nBandChNum[nBandMode])
+					MemSel = nBandChNum[nBandMode];
 				TuneFreq(nChannelFreq[nBandMode][MemSel-1], Jump);
 				GUI_Menu_Memory(MemSel, nBandMode, nBandChNum[nBandMode], nChannelFreq[nBandMode], true);
 			}
