@@ -17,7 +17,9 @@ typedef struct
 	
 	uint8_t fmFilter;		//0为自动带宽
 	uint8_t amFilter;
+	uint8_t airFilter;		//航空波段单独设置，取值与amFilter相同
 	bool filterSelected;		//左旋钮调节带宽而不是频率
+	bool squelchSelected;		//左旋钮调节静噪门限，仅用于航空波段
 	
 	uint8_t volume;			//[0,32]
 	bool muted;
@@ -46,6 +48,7 @@ void Radio_ApplyFilter(void);
 void Radio_ApplyVolume(void);
 void Radio_SetMute(bool mute);
 void Radio_ApplyBias(void);
+void Radio_ApplyProfile(TEF_Profile profile);
 
 //在中断里调用
 void Radio_Tick1ms(void);

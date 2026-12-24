@@ -16,6 +16,7 @@ extern ChannelList gChannels[NUM_BANDS];
 
 void Channels_Load(void);
 void Channels_Save(uint8_t band);
+bool Channels_Insert(uint8_t band, uint16_t freq);	//插入但不保存，返回列表是否有变化
 bool Channels_Add(uint8_t band, uint16_t freq);		//插入并保存，列表已满时返回false
 void Channels_Delete(uint8_t band, uint8_t index);	//删除并保存，index从0开始
 bool Channels_Select(uint8_t band, uint16_t freq, int8_t dir);	//选中freq之后或之前的台，到头后循环。没有存台时返回false

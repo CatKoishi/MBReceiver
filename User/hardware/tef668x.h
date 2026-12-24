@@ -66,6 +66,12 @@ typedef enum
 
 void TEF_Boot(void);				//复位并启动，之后可读取版本
 void TEF_LoadPatch(uint8_t hwMajor, uint8_t swMajor);	//加载对应版本的固件补丁和默认参数
+
+//航空波段使用另一份补丁，与其余波段切换时需要重新加载，之后所有参数恢复默认
+bool TEF_AirSupported(uint8_t hwMajor, uint8_t swMajor);
+void TEF_LoadAirPatch(uint8_t hwMajor, uint8_t swMajor);
+void TEF_TuneAir(uint32_t freq);		//单位100Hz，信号质量和带宽等按AM操作
+
 void TEF_Shutdown(void);
 void TEF_GetVersion(TEF_Version *ver);
 

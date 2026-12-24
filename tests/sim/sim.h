@@ -20,15 +20,23 @@ typedef struct {
 	uint16_t multipath; /* 0.1 % */
 	int16_t offset;     /* 0.1 kHz */
 	bool stereo;
+	uint8_t fine;       /* 仅航空波段：频率中不足 10 kHz 的部分，单位 100 Hz */
 } sim_station_t;
 
 /* 上电前配置 */
 extern uint8_t sim_eeprom[4][256];
 void sim_eeprom_defaults(void);                 /* 写入一份有效的设置，波段为 FM */
 void sim_set_stations(bool am, const sim_station_t *list, int count);
+void sim_set_air_stations(const sim_station_t *list, int count); /* freq 单位为 10 kHz，见 fine */
+extern bool sim_chip_v205;                      /* 收音芯片为 V205，否则为 V102 */
 
 /* 上电并等待固件进入主界面 */
 void sim_boot(void);
+
+/* 为 true 时固件里的延时等待 sim_run() 推进时间，用于不会自行结束的扫描；否则延时自己推进时间 */
+extern volatile bool sim_lockstep;
+/* 为 true 时固件认为芯片不支持航空波段，用于和加入航空波段之前的基准比较 */
+extern bool sim_no_air;
 
 /* 推进虚拟时间 */
 void sim_run(int ms);
@@ -50,6 +58,11 @@ uint16_t sim_tuned_freq(void);
 int sim_tune_count(uint16_t freq);              /* 该频率被调谐过的次数 */
 int sim_tuner_param(int module, int cmd, int index); /* 最近一次命令的参数，没有则 -1 */
 uint8_t sim_volume_reg(void);
+/* 航空波段 */
+bool sim_air_mode(void);                        /* 收音芯片当前运行航空波段补丁 */
+uint32_t sim_air_carrier(void);                 /* 当前载波，单位 100 Hz */
+int sim_tuner_memory(uint16_t addr);            /* 芯片内存，复位后没有写过则为 -1 */
+uint32_t sim_patch_hash(bool lut, int *size);   /* 最近一次加载的补丁或查找表 */
 int sim_backlight(void);
 bool sim_asleep(void);
 

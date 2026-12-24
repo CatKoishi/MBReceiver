@@ -17,6 +17,9 @@ typedef struct
 	uint8_t fmFilter;
 	uint8_t amFilter;
 	bool filterSelected;
+	bool squelchSelected;	//以下三项只用于航空波段
+	uint8_t squelch;
+	bool squelchOpen;
 	int8_t rssi;
 	bool stereo;
 	bool bias;

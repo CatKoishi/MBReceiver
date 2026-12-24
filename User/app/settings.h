@@ -45,7 +45,17 @@ typedef struct
 	uint8_t tunerSw;
 	
 	uint16_t sleepTime;		//定时关机 s
+	
+	//Airband
+	uint8_t airSquelch;		//静噪门限 dBuV，也是扫描停台的门限。0为关闭
+	bool airScanMemory;		//扫描存台，否则扫描频段
+	uint8_t airResume;		//信号消失多少秒后继续扫描，0为停台后不再继续
+	uint16_t airScanMin;		//频段扫描范围，单位5kHz
+	uint16_t airScanMax;
 } Settings;
+
+#define AIR_SQUELCH_MAX	60
+#define AIR_RESUME_MAX	10
 
 #define SEEK_SLOW	0
 #define SEEK_FAST	1
@@ -57,6 +67,7 @@ extern Settings gSettings;
 
 bool Settings_Load(void);	//EEPROM中没有有效设置时返回false，并保持默认值
 void Settings_Save(void);
+void Settings_SaveAir(void);	//只保存航空波段的设置，没有变化时不写入
 
 //断电记忆，只写入有变化的部分
 void State_Load(uint8_t *band, uint16_t *freq, uint8_t *volume);

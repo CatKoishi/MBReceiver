@@ -6,17 +6,18 @@
 #include "gd32f10x.h"
 #include "stdbool.h"
 
-#define NUM_BANDS	4
+#define NUM_BANDS	5
 #define BAND_LW		0
 #define BAND_MW		1
 #define BAND_SW		2
 #define BAND_FM		3
+#define BAND_AIR	4	//航空波段，VHF AM
 
 #define MAX_CHANNELS	100
 
 typedef struct
 {
-	uint16_t min;		//频率范围，FM单位10kHz，其余1kHz
+	uint16_t min;		//频率范围，FM单位10kHz，航空波段5kHz（见air.h），其余1kHz
 	uint16_t max;
 	uint8_t channelMax;	//最多存台数
 	uint8_t stepNum;

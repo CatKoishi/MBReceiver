@@ -3,6 +3,7 @@
 #include "settings.h"
 #include "channels.h"
 #include "seek.h"
+#include "air.h"
 #include "input.h"
 #include "backlight.h"
 #include "LCD19264.h"
@@ -145,13 +146,50 @@ static const MenuItem TuneItems[] =
 };
 static const MenuPage TunePage = { PAGE(TuneItems) };
 
+//航空波段使用单独的一页
+static const char *const TextScanList[] = { "BAND", "  CH" };
+
+static void AdjustAirMin(int8_t dir)
+{
+	if((dir < 0 && gSettings.airScanMin <= Bands[BAND_AIR].min) || (dir > 0 && gSettings.airScanMin >= gSettings.airScanMax - AIR_MHZ))
+		return;
+	gSettings.airScanMin += dir * AIR_MHZ;
+}
+
+static void AdjustAirMax(int8_t dir)
+{
+	if((dir < 0 && gSettings.airScanMax <= gSettings.airScanMin + AIR_MHZ) || (dir > 0 && gSettings.airScanMax >= Bands[BAND_AIR].max))
+		return;
+	gSettings.airScanMax += dir * AIR_MHZ;
+}
+
+static const MenuItem AirItems[] =
+{
+	{ "Squelch  (0:OFF)", "dBuV", VALUE_U8, &gSettings.airSquelch, 0, AIR_SQUELCH_MAX, .digits = 2 },
+	{ "Scan List",     "",     VALUE_BOOL, &gSettings.airScanMemory, .text = TextScanList },
+	{ "Scan Resume (0:OFF)", "S", VALUE_U8, &gSettings.airResume, 0, AIR_RESUME_MAX, .digits = 2 },
+	{ "Scan Min",      "MHz",  VALUE_U16,  &gSettings.airScanMin, .digits = 3, .scale = AIR_MHZ, .adjust = AdjustAirMin },
+	{ "Scan Max",      "MHz",  VALUE_U16,  &gSettings.airScanMax, .digits = 3, .scale = AIR_MHZ, .adjust = AdjustAirMax },
+	{ "ATS Mode",      "",     VALUE_U8,   &gSettings.seekMode,  0, 2, .text = TextSeekMode },
+	{ "Antenna Bias",  "",     VALUE_BOOL, &gRadio.bias, .apply = Radio_ApplyBias },
+	{ "Seek CH",       "->",   .action = SeekChannels },
+};
+static const MenuPage AirPage = { PAGE(AirItems) };
+
+static void RunPage(const MenuPage *page);
+
+static void OpenTunePage(void)
+{
+	RunPage(gRadio.band == BAND_AIR ? &AirPage : &TunePage);
+}
+
 /****************************Advance****************************/
 
 static const char *const TextLevel[] = { "Lv.0", "Lv.1", "Lv.2", "Lv.3", "Lv.4" };
 
 static void ApplyProfile(uint8_t row)
 {
-	TEF_SetProfile((TEF_Profile)row, gSettings.profile[row]);
+	Radio_ApplyProfile((TEF_Profile)row);
 }
 
 //顺序与TEF_Profile一致
@@ -174,7 +212,7 @@ static const MenuItem MainItems[] =
 {
 	{ "Display",        "", .page = &DisplayPage },
 	{ "Audio",          "", .page = &AudioPage },
-	{ "Tuning",         "", .page = &TunePage },
+	{ "Tuning",         "", .enter = OpenTunePage },
 	{ "Memory",         "", .enter = Page_Memory },
 	{ "Device",         "", .enter = Page_Device },
 	{ "Advance",        "", .page = &AdvancePage },

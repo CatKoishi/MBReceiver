@@ -586,6 +586,11 @@
               <FilePath>..\app\seek.c</FilePath>
             </File>
             <File>
+              <FileName>air.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\air.c</FilePath>
+            </File>
+            <File>
               <FileName>channels.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\app\channels.c</FilePath>
@@ -669,6 +674,11 @@
               <FileName>tef668x_patch.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\hardware\tef668x_patch.h</FilePath>
+            </File>
+            <File>
+              <FileName>tef668x_air.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\hardware\tef668x_air.h</FilePath>
             </File>
             <File>
               <FileName>pic.h</FileName>

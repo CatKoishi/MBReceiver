@@ -1,19 +1,27 @@
 #include "settings.h"
 #include "at24cxx.h"
+#include "string.h"
 
 /*
 	EEPROM布局：
 	block 0  0x00-0x26  设置
-	         0x40-0x49  波段、各波段频率、音量
+	         0x40-0x49  波段、前4个波段的频率、音量
+	         0x4A-0x4B  航空波段频率
+	         0x50-0x57  航空波段设置
 	         0x80-0xFF  LW存台
-	block 1-3           MW、SW、FM存台
+	block 1  0x00-0x7F  MW存台
+	         0x80-0xFF  航空波段存台
+	block 2-3           SW、FM存台
 	多字节数据高位在前
 */
 #define SETTINGS_ADDR	0x00
 #define SETTINGS_SIZE	39
 #define SETTINGS_INDEX	0x56	//标志设置有效
 #define STATE_ADDR	0x40
-#define STATE_SIZE	10
+#define STATE_SIZE	12
+#define AIR_ADDR	0x50
+#define AIR_SIZE	8
+#define AIR_INDEX	0xA1
 
 Settings gSettings =
 {
@@ -56,6 +64,12 @@ Settings gSettings =
 	.tunerHw = 1,
 	.tunerSw = 2,
 	.sleepTime = 60*60,
+	
+	.airSquelch = 15,
+	.airScanMemory = false,
+	.airResume = 3,
+	.airScanMin = 118*200,	//低于118MHz的是导航台，载波一直存在
+	.airScanMax = 137*200,
 };
 
 /****************************************************************/
@@ -69,6 +83,49 @@ static void Put16(uint8_t *data, uint16_t value)
 static uint16_t Get16(const uint8_t *data)
 {
 	return ((uint16_t)data[0] << 8) | data[1];
+}
+
+static uint8_t savedAir[AIR_SIZE];	//EEPROM中当前保存的值
+
+static void PackAir(uint8_t *data)
+{
+	data[0] = AIR_INDEX;
+	data[1] = gSettings.airSquelch;
+	data[2] = gSettings.airScanMemory;
+	data[3] = gSettings.airResume;
+	Put16(&data[4], gSettings.airScanMin);
+	Put16(&data[6], gSettings.airScanMax);
+}
+
+void Settings_SaveAir(void)
+{
+	uint8_t data[AIR_SIZE];
+	PackAir(data);
+	if(memcmp(data, savedAir, AIR_SIZE) == 0)
+		return;
+	eeprom_write(0, AIR_ADDR, data, AIR_SIZE);
+	memcpy(savedAir, data, AIR_SIZE);
+}
+
+//内容无效时保持默认值，等用户修改后才写入
+static void LoadAir(void)
+{
+	Settings *s = &gSettings;
+	const BandInfo *band = &Bands[BAND_AIR];
+	uint8_t data[AIR_SIZE];
+	
+	eeprom_read(0, AIR_ADDR, data, AIR_SIZE);
+	uint16_t min = Get16(&data[4]), max = Get16(&data[6]);
+	if(data[0] == AIR_INDEX && data[1] <= AIR_SQUELCH_MAX && data[3] <= AIR_RESUME_MAX
+		&& min >= band->min && min < max && max <= band->max)
+	{
+		s->airSquelch = data[1];
+		s->airScanMemory = (data[2] != 0);
+		s->airResume = data[3];
+		s->airScanMin = min;
+		s->airScanMax = max;
+	}
+	PackAir(savedAir);
 }
 
 void Settings_Save(void)
@@ -105,6 +162,7 @@ void Settings_Save(void)
 	Put16(&data[37], s->sleepTime);
 	
 	eeprom_write(0, SETTINGS_ADDR, data, SETTINGS_SIZE);
+	Settings_SaveAir();
 }
 
 bool Settings_Load(void)
@@ -112,6 +170,7 @@ bool Settings_Load(void)
 	Settings *s = &gSettings;
 	uint8_t data[SETTINGS_SIZE];
 	
+	LoadAir();
 	eeprom_read(0, SETTINGS_ADDR, data, SETTINGS_SIZE);
 	if(data[0] != SETTINGS_INDEX)
 		return false;
@@ -152,6 +211,12 @@ static uint8_t savedBand;
 static uint16_t savedFreq[NUM_BANDS];
 static uint8_t savedVolume;
 
+//各波段频率相对STATE_ADDR的位置。音量在第9字节，后来增加的航空波段排在它后面
+static uint8_t FreqOffset(uint8_t band)
+{
+	return (band == BAND_AIR) ? 10 : 1 + 2*band;
+}
+
 //超出范围的值不采用，保留传入的默认值
 void State_Load(uint8_t *band, uint16_t *freq, uint8_t *volume)
 {
@@ -162,7 +227,7 @@ void State_Load(uint8_t *band, uint16_t *freq, uint8_t *volume)
 		*band = data[0];
 	for(uint8_t i = 0; i < NUM_BANDS; i++)
 	{
-		uint16_t value = Get16(&data[1 + 2*i]);
+		uint16_t value = Get16(&data[FreqOffset(i)]);
 		if(value >= Bands[i].min && value <= Bands[i].max)
 			freq[i] = value;
 		savedFreq[i] = freq[i];
@@ -188,7 +253,7 @@ void State_Save(uint8_t band, const uint16_t *freq, uint8_t volume)
 		if(savedFreq[i] != freq[i])
 		{
 			Put16(data, freq[i]);
-			eeprom_write(0, STATE_ADDR + 1 + 2*i, data, 2);
+			eeprom_write(0, STATE_ADDR + FreqOffset(i), data, 2);
 			savedFreq[i] = freq[i];
 		}
 	}

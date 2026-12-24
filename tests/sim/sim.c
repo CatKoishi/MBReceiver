@@ -38,6 +38,8 @@ static volatile bool asleep;
 static volatile int collisions, stuck_irqs, isr_delay_ms;
 
 volatile bool sim_tick_inside_bus;
+volatile bool sim_lockstep;
+static volatile uint32_t sleep_until; /* 固件延时的结束时间，仅用于 sim_lockstep */
 volatile bool sim_rtc_inside_eeprom;
 
 static void die(const char *msg)
@@ -194,6 +196,8 @@ static void wait_idle(void)
 	uint64_t start = fw_cpu_ns();
 	time_t deadline = time(NULL) + 60;
 	while (!asleep) {
+		if (now_ms < sleep_until)
+			return;
 		if (activity != seen) {
 			seen = activity;
 			start = fw_cpu_ns();
@@ -343,6 +347,13 @@ void delay_ms(uint32_t count)
 		now_ms += count;
 		return;
 	}
+	if (sim_lockstep && cur_prio == THREAD_PRIO) {
+		struct timespec nap = { 0, 20000 };
+		sleep_until = now_ms + count;
+		while (now_ms < sleep_until)
+			nanosleep(&nap, NULL);
+		return;
+	}
 	while (count--)
 		tick();
 }
@@ -428,8 +439,9 @@ bool sim_screen_has(const char *text)
 
 /* ------------------------------------------------------------ 收音芯片 */
 
-static const sim_station_t *stations[2];
-static int station_n[2];
+static const sim_station_t *stations[3]; /* FM、AM、航空波段 */
+static int station_n[3];
+bool sim_chip_v205;
 static uint16_t tuned;
 static int tuned_am;
 static uint8_t last_get[2];
@@ -441,7 +453,65 @@ static uint8_t vol_reg;
 static bool vol_seen;
 
 void sim_set_stations(bool am, const sim_station_t *l, int n) { stations[am] = l; station_n[am] = n; }
+void sim_set_air_stations(const sim_station_t *l, int n) { stations[2] = l; station_n[2] = n; }
 uint16_t sim_tuned_freq(void) { return tuned; }
+
+bool sim_no_air;
+bool __real_TEF_AirSupported(uint8_t hw, uint8_t sw);
+bool __wrap_TEF_AirSupported(uint8_t hw, uint8_t sw) { return !sim_no_air && __real_TEF_AirSupported(hw, sw); }
+
+/* 补丁、查找表和内存写入，按芯片的规则处理 */
+static uint8_t patch[2][8192];
+static int patch_len[2], patch_sel = -1;
+static bool running, unlocked;
+static int memory[65536];
+
+bool sim_air_mode(void)
+{
+	/* 航空波段补丁替换了第 62 项，见 TEF6686_ESP32 的 airPatch102 和 airPatch205 */
+	static const uint8_t v102[6] = { 0x40, 0x00, 0x01, 0x63, 0xD2, 0x80 }, v205[6] = { 0x40, 0x00, 0x01, 0x76, 0xD2, 0x80 };
+	return !memcmp(patch[0] + 62 * 6, sim_chip_v205 ? v205 : v102, 6);
+}
+int sim_tuner_memory(uint16_t addr) { return memory[addr] - 1; }
+uint32_t sim_air_carrier(void) { return tuned * 100u + (uint32_t)sim_tuner_memory(sim_chip_v205 ? 0x17BA : 0x07FA); }
+uint32_t sim_patch_hash(bool lut, int *size)
+{
+	uint32_t h = 2166136261u;
+	for (int i = 0; i < patch_len[lut]; i++)
+		h = (h ^ patch[lut][i]) * 16777619u;
+	*size = patch_len[lut];
+	return h;
+}
+
+static void tuner_raw(const uint8_t *d, uint16_t n)
+{
+	if (n == 5 && d[0] == 0x1E) { /* 复位 */
+		memset(memory, 0, sizeof memory);
+		running = unlocked = false;
+		patch_sel = -1;
+	} else if (n == 3 && d[0] == 0x1C) {
+		patch_sel = d[2] == 0x74 ? 0 : d[2] == 0x75 ? 1 : -1;
+		if (patch_sel >= 0)
+			patch_len[patch_sel] = 0;
+	} else if (d[0] == 0x1B) {
+		if (patch_sel < 0 || patch_len[patch_sel] + n > 8192)
+			die("unexpected patch data");
+		memcpy(patch[patch_sel] + patch_len[patch_sel], d + 1, n - 1u);
+		patch_len[patch_sel] += n - 1;
+	} else if (n == 3 && d[0] == 0x14) {
+		running = true;
+	} else if (n == 7 && d[0] == 64 && d[1] == 2) {
+		static const uint8_t v102[4] = { 0x78, 0xE7, 0x88, 0x73 }, v205[4] = { 0x57, 0xB2, 0x2B, 0xD9 };
+		if (!running)
+			die("unlock before the patch is started");
+		if (!memcmp(d + 3, sim_chip_v205 ? v205 : v102, 4))
+			unlocked = true;
+	} else if (n == 9 && d[0] == 0xFA && d[1] == 0x02) {
+		if (!unlocked)
+			die("memory write while locked");
+		memory[d[5] << 8 | d[6]] = (d[7] << 8 | d[8]) + 1;
+	}
+}
 int sim_tune_count(uint16_t f) { return tune_hist[tuned_am][f]; }
 uint8_t sim_volume_reg(void) { return vol_reg; }
 int sim_tuner_param(int m, int c, int i) { return params_init ? params[m][c][i] : -1; }
@@ -457,6 +527,8 @@ static void bus_enter(void)
 static void tuner_bus_write(uint8_t addr, const uint8_t *d, uint16_t n)
 {
 	bus_enter();
+	if (addr == 0xC8)
+		tuner_raw(d, n);
 	if (addr == 0x9A) {
 		if (!vol_seen || d[0] != vol_reg) {
 			activity++;
@@ -503,6 +575,12 @@ static void tuner_bus_write(uint8_t addr, const uint8_t *d, uint16_t n)
 
 static const sim_station_t *station(void)
 {
+	if (tuned_am && sim_air_mode()) {
+		for (int i = 0; i < station_n[2]; i++)
+			if (stations[2][i].freq * 100u + stations[2][i].fine == sim_air_carrier())
+				return &stations[2][i];
+		return NULL;
+	}
 	for (int i = 0; i < station_n[tuned_am]; i++)
 		if (stations[tuned_am][i].freq == tuned)
 			return &stations[tuned_am][i];
@@ -519,8 +597,8 @@ static void tuner_bus_read(uint8_t addr, uint8_t *d, uint16_t n)
 	activity++;
 	if (last_get[0] == 64 && last_get[1] == 130) {
 		r[0] = 0x0900 | 14; /* TEF6686 */
-		r[1] = 0x0102;      /* 硬件 1.2 */
-		r[2] = 0x0218;      /* 软件 2.24 */
+		r[1] = sim_chip_v205 ? 0x0200 : 0x0102; /* 硬件 1.2 */
+		r[2] = sim_chip_v205 ? 0x050C : 0x0218; /* 软件 2.24 */
 	} else if (last_get[1] == 128 || last_get[1] == 129) {
 		r[0] = 0x8000 | 400;
 		r[1] = (uint16_t)(s ? s->level : 50);

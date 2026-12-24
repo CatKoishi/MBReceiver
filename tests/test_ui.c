@@ -8,6 +8,7 @@
 static char *out;
 static size_t out_len;
 static FILE *mem;
+static bool with_air;
 
 static void snap(const char *what)
 {
@@ -16,8 +17,10 @@ static void snap(const char *what)
 
 #define STEP(call) do { call; snap(#call); } while (0)
 
+/* 原有波段的用例都在没有航空波段的情况下运行，确认加入航空波段后没有变化 */
 static void start(void)
 {
+	sim_no_air = !with_air;
 	mem = open_memstream(&out, &out_len);
 	sim_log_enable(true);
 	sim_boot();
@@ -349,4 +352,43 @@ TEST(ui_backlight_timeout)
 	STEP(sim_run(200));
 	STEP(sim_run(5000));
 	finish("backlight_timeout");
+}
+
+TEST(ui_air_band)
+{
+	static const sim_station_t air[] = { { 11810, 300, 500, 0, 0, false, 0 }, { 12435, 350, 500, 0, 0, false, 83 } };
+	defaults();
+	sim_set_air_stations(air, 2);
+	with_air = true;
+	start();
+	STEP(sim_long_press(KEY_STEP));
+	STEP(sim_run(1000));
+	STEP(sim_long_press(KEY_OK));
+	for (int s = 0; s < 4; s++) {
+		STEP(sim_turn_left_knob(2));
+		STEP(sim_turn_left_knob(-1));
+		STEP(sim_press(KEY_STEP));
+	}
+	STEP(sim_long_press(KEY_OK));
+	for (int i = 0; i < 3; i++) {
+		STEP(sim_press(KEY_OK)); /* 静噪、带宽、频率 */
+		STEP(sim_turn_left_knob(-2));
+		STEP(sim_turn_left_knob(1));
+	}
+	STEP(sim_press(KEY_UP));
+	STEP(sim_press(KEY_DOWN));
+	STEP(menu(4));
+	STEP(sim_turn_left_knob(1));
+	STEP(sim_press(KEY_MENU));
+	STEP(sim_press(KEY_MENU));
+	sweep(3, 8, 3, 4);
+	STEP(menu(3));
+	for (int i = 0; i < 7; i++)
+		sim_press(KEY_DOWN);
+	STEP(sim_press(KEY_OK));
+	STEP(sim_press(KEY_MENU));
+	STEP(sim_press(KEY_MENU));
+	STEP(sim_long_press(KEY_STEP));
+	STEP(sim_run(300));
+	finish("air_band");
 }

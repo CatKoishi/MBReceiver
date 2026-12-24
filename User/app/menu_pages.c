@@ -2,6 +2,7 @@
 #include "radio.h"
 #include "settings.h"
 #include "channels.h"
+#include "air.h"
 #include "input.h"
 #include "power.h"
 #include "board.h"
@@ -158,6 +159,7 @@ static const uint8_t Song[192] = {
 
 static void PlaySong(void)
 {
+	Air_SquelchHold(true);	//静噪会关闭声音
 	TEF_SetAudioInput(true);
 	for(uint8_t i = 0; i < sizeof(Song) && Input_PeekKey(KEY_M) == 0; i++)
 	{
@@ -168,6 +170,7 @@ static void PlaySong(void)
 	}
 	TEF_SetWaveGen(0, 400, -100, 400, -100);
 	TEF_SetAudioInput(false);
+	Air_SquelchHold(false);
 }
 
 void Page_About(void)
@@ -228,6 +231,7 @@ void Page_WaveGen(void)
 	int16_t mode = 0;
 	bool update = false, force = true;
 	
+	Air_SquelchHold(true);	//静噪会关闭声音
 	TEF_SetAudioInput(true);
 	while(1)
 	{
@@ -277,4 +281,5 @@ void Page_WaveGen(void)
 			break;
 	}
 	TEF_SetAudioInput(false);
+	Air_SquelchHold(false);
 }

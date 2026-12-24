@@ -1,5 +1,6 @@
 #include "tef668x.h"
 #include "tef668x_patch.h"
+#include "tef668x_air.h"
 #include "soft_i2c.h"
 #include "systick.h"
 #include "stdarg.h"
@@ -100,6 +101,213 @@ void TEF_LoadPatch(uint8_t hwMajor, uint8_t swMajor)
 		WriteData(DSP_INIT_V102);
 	WriteData(DSP_CONFIG);
 }
+
+/****************************航空波段****************************/
+
+#define COUNT(table)	(sizeof(table)/sizeof(table[0]))
+
+//补丁按24字节一段发送，是6和2的倍数，不会拆开一个字
+#define PATCH_BLOCK	24
+
+//两种芯片的补丁不同，其内存地址也不同
+typedef struct
+{
+	const uint8_t *init;		//原厂补丁
+	const TEF_PatchWord *patch;
+	const TEF_LutWord *lut;
+	const TEF_MemoryWord *boot, *run;
+	uint16_t patchSize;
+	uint8_t patchNum, lutNum, bootNum, runNum;
+	uint8_t unlock[2][4];		//开放内存写入等命令
+	uint16_t fineAddr;		//频率中不足10kHz的部分，单位100Hz
+	uint16_t agcAddr;		//调谐期间电平控制的速度
+	uint16_t fadeAddr;		//调谐前后静音的渐变速度
+} AirChip;
+
+static const AirChip AirV102 =
+{
+	.init = DSP_INIT_V102,
+	.patch = AIR_PATCH_V102, .patchNum = COUNT(AIR_PATCH_V102), .patchSize = AIR_PATCH_SIZE_V102,
+	.lut = AIR_LUT_V102, .lutNum = COUNT(AIR_LUT_V102),
+	.boot = AIR_BOOT_V102, .bootNum = COUNT(AIR_BOOT_V102),
+	.run = AIR_RUN_V102, .runNum = COUNT(AIR_RUN_V102),
+	.unlock = { { 0x78, 0xE7, 0x88, 0x73 }, { 0x8B, 0x9D, 0xF1, 0xCE } },
+	.fineAddr = 0x07FA, .agcAddr = 0x0506, .fadeAddr = 0x0750,
+};
+
+static const AirChip AirV205 =
+{
+	.init = DSP_INIT_V205,
+	.patch = AIR_PATCH_V205, .patchNum = COUNT(AIR_PATCH_V205), .patchSize = AIR_PATCH_SIZE_V205,
+	.lut = AIR_LUT_V205, .lutNum = COUNT(AIR_LUT_V205),
+	.boot = AIR_BOOT_V205, .bootNum = COUNT(AIR_BOOT_V205),
+	.run = AIR_RUN_V205, .runNum = COUNT(AIR_RUN_V205),
+	.unlock = { { 0x57, 0xB2, 0x2B, 0xD9 }, { 0x36, 0xC9, 0xAF, 0x64 } },
+	.fineAddr = 0x17BA, .agcAddr = 0x051F, .fadeAddr = 0x189E,
+};
+
+static const AirChip *airChip = &AirV102;	//最近一次加载的航空波段补丁
+
+static void WriteMemory(uint16_t address, uint16_t value)
+{
+	uint8_t buf[9] = { 0xFA, 0x02, 0x01, 0, 0, address >> 8, (uint8_t)address, value >> 8, (uint8_t)value };
+	SoftI2C_Write(&TunerBus, TEF_ADDRESS, buf, sizeof(buf));
+}
+
+static void WriteMemoryTable(const TEF_MemoryWord *word, uint8_t num)
+{
+	for(; num > 0; num--, word++)
+		WriteMemory(word->address, word->value);
+}
+
+static void Unlock(const uint8_t *code)
+{
+	uint8_t buf[7] = { TEF_APPL, 2, 0x01, code[0], code[1], code[2], code[3] };
+	SoftI2C_Write(&TunerBus, TEF_ADDRESS, buf, sizeof(buf));
+}
+
+//从原厂初始化数据中逐字节取出补丁内容，即0x1B开头的各段
+typedef struct
+{
+	const uint8_t *next;	//下一段
+	const uint8_t *data;
+	uint8_t left;		//当前段剩余字节数
+} PatchReader;
+
+//跳到下一段数据。遇到其余命令时停在该命令上并返回false
+static bool NextSegment(PatchReader *reader)
+{
+	const uint8_t *seg = reader->next;
+	if(seg[0] == 0 || (seg[0] & 0x80) != 0 || seg[1] != 0x1B)
+		return false;
+	reader->data = seg + 2;
+	reader->left = seg[0] - 1;
+	reader->next = seg + 1 + seg[0];
+	return true;
+}
+
+//跳过命令和延时，到达下一组数据
+static void SkipCommands(PatchReader *reader)
+{
+	const uint8_t *seg = reader->next;
+	while((seg[0] & 0x80) != 0 || seg[1] != 0x1B)
+		seg += (seg[0] & 0x80) ? 2 : seg[0] + 1;
+	reader->next = seg;
+	reader->left = 0;
+}
+
+static uint8_t NextByte(PatchReader *reader)
+{
+	if(reader->left == 0 && !NextSegment(reader))
+		return 0;
+	reader->left--;
+	return *reader->data++;
+}
+
+//进入补丁写入状态。mode 0x74为补丁，0x75为查找表
+static void SelectPatch(uint8_t mode)
+{
+	uint8_t buf[3] = { 0x1C, 0x00, 0x00 };
+	SoftI2C_Write(&TunerBus, TEF_ADDRESS, buf, sizeof(buf));
+	if(mode == 0)
+		return;
+	buf[2] = mode;
+	SoftI2C_Write(&TunerBus, TEF_ADDRESS, buf, sizeof(buf));
+}
+
+//发送原厂数据，途中替换words中的内容
+static void WritePatched(PatchReader *reader, uint16_t size, const TEF_PatchWord *words, uint8_t num)
+{
+	uint8_t buf[PATCH_BLOCK + 1] = { 0x1B };
+	SkipCommands(reader);
+	for(uint16_t pos = 0; pos < size; pos += PATCH_BLOCK)
+	{
+		uint8_t len = (size - pos > PATCH_BLOCK) ? PATCH_BLOCK : size - pos;
+		for(uint8_t i = 0; i < len; i++)
+			buf[1 + i] = NextByte(reader);
+		for(; num > 0 && words->index * 6 < pos + len; num--, words++)
+		{
+			for(uint8_t i = 0; i < 6; i++)
+				buf[1 + words->index * 6 - pos + i] = words->data[i];
+		}
+		SoftI2C_Write(&TunerBus, TEF_ADDRESS, buf, len + 1);
+	}
+}
+
+static void WriteLut(PatchReader *reader, const TEF_LutWord *words, uint8_t num)
+{
+	uint8_t buf[PATCH_BLOCK + 1] = { 0x1B };
+	SkipCommands(reader);
+	for(uint8_t pos = 0; pos < AIR_LUT_SIZE; pos += PATCH_BLOCK)
+	{
+		uint8_t len = (AIR_LUT_SIZE - pos > PATCH_BLOCK) ? PATCH_BLOCK : AIR_LUT_SIZE - pos;
+		for(uint8_t i = 0; i < len; i++)
+			buf[1 + i] = NextByte(reader);
+		for(; num > 0 && words->index * 2 < pos + len; num--, words++)
+		{
+			buf[1 + words->index * 2 - pos] = words->value >> 8;
+			buf[2 + words->index * 2 - pos] = (uint8_t)words->value;
+		}
+		SoftI2C_Write(&TunerBus, TEF_ADDRESS, buf, len + 1);
+	}
+}
+
+bool TEF_AirSupported(uint8_t hwMajor, uint8_t swMajor)
+{
+	return (hwMajor == 1 && swMajor == 2) || (hwMajor == 2 && swMajor == 5);
+}
+
+void TEF_LoadAirPatch(uint8_t hwMajor, uint8_t swMajor)
+{
+	static const uint8_t reset[] = { 0x05, 0x1E, 0x5A, 0x01, 0x5A, 0x5A, INIT_FLAG_TIMER, 100, 0 };
+	static const uint8_t start[] = { 0x03, 0x14, 0x00, 0x01, INIT_FLAG_TIMER, 50, 0 };
+	static const uint8_t activate[] =
+	{
+		0x09, 0x40, 0x04, 0x01, 0x00, 0x8C, 0xA0, 0x00, 0x00, 0x00,	//9.216MHz晶振，与原厂初始化数据一致
+		0x05, 0x40, 0x05, 0x01, 0x00, 0x01,
+		INIT_FLAG_TIMER, 100,
+		0
+	};
+	const AirChip *chip = (hwMajor == 2 && swMajor == 5) ? &AirV205 : &AirV102;
+	PatchReader reader = { chip->init, 0, 0 };
+	
+	airChip = chip;
+	WriteData(reset);
+	SelectPatch(0x74);
+	WritePatched(&reader, chip->patchSize, chip->patch, chip->patchNum);
+	SelectPatch(0x75);
+	WriteLut(&reader, chip->lut, chip->lutNum);
+	SelectPatch(0);
+	WriteData(start);
+	
+	//内存写入命令只能在启动之后、设置时钟之前开放
+	Unlock(chip->unlock[0]);
+	if(chip == &AirV102)	//V102要求内存写入先于其他命令
+	{
+		delay_ms(5);
+		WriteMemoryTable(chip->boot, chip->bootNum);
+		Unlock(chip->unlock[0]);
+	}
+	Unlock(chip->unlock[1]);
+	delay_ms(5);
+	if(chip != &AirV102)
+		WriteMemoryTable(chip->boot, chip->bootNum);
+	WriteData(activate);
+	
+	WriteMemoryTable(chip->run, chip->runNum);
+	WriteData(DSP_CONFIG);
+}
+
+void TEF_TuneAir(uint32_t freq)
+{
+	WriteMemory(airChip->fineAddr, freq % 100);
+	//补丁缩短了调谐的等待时间，需要同时加快电平控制和渐变
+	WriteMemory(airChip->agcAddr, 3000);
+	WriteMemory(airChip->fadeAddr, 807);
+	Set_Cmd(TEF_AM, 1, 2, Preset, (int)(freq / 100));
+}
+
+/****************************************************************/
 
 void TEF_Shutdown(void)
 {

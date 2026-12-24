@@ -1,6 +1,8 @@
 #include "gui.h"
 #include "LCD19264.h"
 #include "pic.h"
+#include "band.h"
+#include "air.h"
 #include "systick.h"
 
 
@@ -53,6 +55,76 @@ uint8_t myround(uint16_t number)
 }
 
 
+/****************************航空波段****************************/
+
+//频率为6位数，例如118.005，单位用小字显示
+static void DrawAirFreq(uint16_t freq)
+{
+	static const uint8_t column[6] = { 36, 56, 76, 104, 124, 144 };
+	uint8_t mhz[5], khz[5];
+	const char *label = "   ";
+	
+	num2str(freq / AIR_MHZ, mhz);
+	num2str(freq % AIR_MHZ * (1000 / AIR_MHZ), khz);
+	for(uint8_t i = 0; i < 6; i++)
+		DispPic(1, column[i], 20, 32, NUM32 + 80 * (i < 3 ? mhz[2 + i] : khz[i - 1]));
+	
+	if(freq < 118*AIR_MHZ)		//导航台
+		label = "NAV";
+	else if(freq == 121*AIR_MHZ + AIR_MHZ/2)	//国际航空应急频率
+		label = "SOS";
+	DispString(1, 170, label, &Font8);
+}
+
+static void DrawAirStep(uint16_t step)
+{
+	DispPic(5,19,4,8,STEP);	//冒号
+	switch(step)
+	{
+		case AIR_STEP_25K	: DispString(5,23,"25K  ",&Font8);break;
+		case AIR_STEP_833	: DispString(5,23,"8.33K",&Font8);break;
+		case AIR_MHZ/10		: DispString(5,23,"100K ",&Font8);break;
+		case AIR_MHZ		: DispString(5,23,"1M   ",&Font8);break;
+	}
+}
+
+//电平条，每列1dB。实心表示静噪已打开，竖线为静噪门限
+#define BAR_COLUMN	63
+#define BAR_WIDTH	66
+#define BAR_MIN		(-5)	//最左侧对应的电平 dBuV
+
+static void DrawAirLevel(const GUI_MainState *now)
+{
+	uint8_t bar[BAR_WIDTH];
+	for(uint8_t i = 0; i < BAR_WIDTH; i++)
+	{
+		int16_t level = BAR_MIN + i;
+		if(now->squelch != 0 && level == now->squelch)
+			bar[i] = 0xFF;
+		else if(level <= now->rssi)
+			bar[i] = now->squelchOpen ? 0x3C : 0x24;
+		else
+			bar[i] = 0x20;
+	}
+	DispPic(6, BAR_COLUMN, BAR_WIDTH, 8, bar);
+}
+
+static void DrawAirSquelch(const GUI_MainState *now)
+{
+	uint8_t ch[6] = {0};
+	DispChar(5, BAR_COLUMN - 6, now->squelchSelected ? '*' : ' ', &Font8);
+	DispString(5, BAR_COLUMN, "SQL", &Font8);
+	if(now->squelch == 0)
+	{
+		DispString(5, BAR_COLUMN + 24, "OFF    ", &Font8);
+		return;
+	}
+	num2str(now->squelch, ch);
+	stroffset(ch);
+	DispString(5, BAR_COLUMN + 24, (const char *)ch + 3, &Font8);
+	DispString(5, BAR_COLUMN + 36, now->squelchOpen ? " OPEN" : "     ", &Font8);
+}
+
 /**
  * @brief  主界面，只重画有变化的部分
  * @param  force 全部重画
@@ -75,7 +147,12 @@ void GUI_Main(const GUI_MainState *now, struct RDSData *rds, bool force)
 	}
 	
 	// 刷新频率
-	if(now->freq != last.freq || force)
+	if(now->band == BAND_AIR)
+	{
+		if(now->freq != last.freq || force)
+			DrawAirFreq(now->freq);
+	}
+	else if(now->freq != last.freq || force)
 	{
 		len = num2str(now->freq, ch);
 		DispFill(1,46,40,32,0);			// 只需要清除前两位和小数点
@@ -98,7 +175,9 @@ void GUI_Main(const GUI_MainState *now, struct RDSData *rds, bool force)
 	// 刷新步进
 	if(now->step != last.step || now->band != last.band || force)
 	{  // 25->19
-		if(now->band == 3)	//FM波段步进值是实际值的1/10
+		if(now->band == BAND_AIR)
+			DrawAirStep(now->step);
+		else if(now->band == 3)	//FM波段步进值是实际值的1/10
 		{
 			switch(now->step)
 			{
@@ -154,14 +233,29 @@ void GUI_Main(const GUI_MainState *now, struct RDSData *rds, bool force)
 				DispPic(1,1, 33, 32, BAND+396);
 				DispPic(2,154, 39, 24, FREQ+117);
 			};break;
+			case BAND_AIR :{
+				DispPic(4, 96, 8, 8, DOT32);
+				DispPic(1,1, 33, 32, BAND_AIR_ICON);
+				DispString(4, 170, "MHz", &Font8);
+			};break;
 		}
+	}
+	
+	// 刷新静噪和电平条
+	if(now->band == BAND_AIR)
+	{
+		bool changed = force || now->squelch != last.squelch || now->squelchOpen != last.squelchOpen;
+		if(changed || now->squelchSelected != last.squelchSelected)
+			DrawAirSquelch(now);
+		if(changed || now->rssi != last.rssi)
+			DrawAirLevel(now);
 	}
 	
 	// 刷新RSSI
 	if(now->rssi != last.rssi || force)
 	{
 		count++;
-		if(count == 5)
+		if(count >= 5 || now->band == BAND_AIR)	//调节静噪和扫描时需要及时更新
 		{
 			count = 0;
 			if(now->rssi<0)
@@ -307,7 +401,23 @@ void GUI_Menu_Memory(uint16_t sel, uint8_t band, uint8_t ch_num, const uint16_t 
 	if(page != vpage)
 	{
 		DispFill(1,1,192,64,0);
-		if(band == 3)    // FM
+		if(band == BAND_AIR)
+		{
+			for(; ch_show < 32 && ch_show+(page*32) < ch_num; ch_show++)
+			{
+				uint16_t freq = ch_freq[ch_show+(page*32)];
+				uint8_t text[8] = {0};
+				num2str(freq / AIR_MHZ, ch);
+				text[0] = ch[2], text[1] = ch[3], text[2] = ch[4];
+				num2str(freq % AIR_MHZ * (1000 / AIR_MHZ), ch);
+				text[4] = ch[2], text[5] = ch[3], text[6] = ch[4];
+				for(i = 0; i < 7; i++)
+					text[i] += '0';
+				text[3] = '.';
+				DispString(ch_show/4+1,(ch_show%4)*48+1+6,(const char*)text,&Font8);
+			}
+		}
+		else if(band == 3)    // FM
 		{
 			for(i=0;i<8;i++)
 			{

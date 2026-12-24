@@ -2,6 +2,7 @@
 #include "radio.h"
 #include "settings.h"
 #include "channels.h"
+#include "air.h"
 #include "input.h"
 #include "systick.h"
 #include "LCD19264.h"
@@ -216,6 +217,11 @@ void Seek_All(void)
 	const BandInfo *band = &Bands[gRadio.band];
 	ChannelList *list = &gChannels[gRadio.band];
 	
+	if(gRadio.band == BAND_AIR)
+	{
+		Air_SeekAll();
+		return;
+	}
 	Radio_SetMute(true);
 	SetSeekFilter(1, 1);
 	list->num = 0;
