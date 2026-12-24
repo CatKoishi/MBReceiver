@@ -454,4 +454,4 @@ screen 1ADDE4C4 backlight 515
 ## sim_rtc_alarm()
 screen 1ADDE4C4 backlight 515
 EEPROM 0:71 27 91
-EEPROM BUSY 0:73
+EEPROM 0:73 19

@@ -71,3 +71,13 @@ TEST(volume_32_survives_power_cycle)
 	sim_run(10);
 	CHECK_EQ(sim_volume_reg(), 0x80 | 0x20 | 31);
 }
+
+TEST(autosave_keeps_volume_changed_with_frequency)
+{
+	boot();
+	sim_turn_left_knob(1);
+	sim_turn_right_knob(2);
+	sim_rtc_alarm();
+	CHECK_EQ(sim_eeprom[0][71] << 8 | sim_eeprom[0][72], 10180);
+	CHECK_EQ(sim_eeprom[0][73], 20);
+}

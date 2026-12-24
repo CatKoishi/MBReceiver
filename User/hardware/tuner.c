@@ -2853,7 +2853,7 @@ void RTC_Callback(uint8_t line)
 	if(nvband != nBandMode)
 	{
 		eeprom_init(0);
-		eeprom_byte_write(64,&nBandMode,1);
+		eeprom_write(64,&nBandMode,1);
 		nvband = nBandMode;
 	}
 	
@@ -2896,7 +2896,7 @@ void RTC_Callback(uint8_t line)
 	if(nvvol != nVolume)
 	{
 		eeprom_init(0);
-		eeprom_byte_write(73,&nVolume,1);
+		eeprom_write(73,&nVolume,1);
 		nvvol = nVolume;
 	}
 }
