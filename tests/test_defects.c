@@ -132,3 +132,16 @@ TEST(seek_hitting_band_edge_restores_filter)
 	CHECK_EQ(sim_tuned_freq(), 10700);
 	CHECK_EQ(sim_tuner_param(32, 10, 1), 720);
 }
+
+TEST(full_scan_includes_upper_limit)
+{
+	boot();
+	open_menu(3);
+	for (int i = 0; i < 7; i++)
+		sim_press(KEY_DOWN);
+	sim_press(KEY_OK);
+	sim_run(50);
+	CHECK(sim_screen_has("DONE"));
+	CHECK_EQ(sim_tune_count(10800), 1);
+	CHECK_EQ(sim_eeprom[3][0], 4);
+}

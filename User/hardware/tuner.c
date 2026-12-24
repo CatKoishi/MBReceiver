@@ -1213,7 +1213,7 @@ void SearchAllCH()
 		for(j = 0;j<14;j++)
 		{
 			temp = nFastATS[j][0];
-			for(i = 0;i<(nFastATS[j][1]-nFastATS[j][0])/nBandStepATS[nBandMode];i++)
+			for(i = 0;i<=(nFastATS[j][1]-nFastATS[j][0])/nBandStepATS[nBandMode];i++)
 			{
 				TuneFreq(temp, Search);
 				CHQ = IsSigOK();
@@ -1251,7 +1251,7 @@ void SearchAllCH()
 			fmin = nBandFMin[nBandMode],fmax = nBandFMax[nBandMode];
 		}
 		temp = fmin;
-		for(i = 0;i<(fmax-fmin)/nBandStepATS[nBandMode];i++)
+		for(i = 0;i<=(fmax-fmin)/nBandStepATS[nBandMode];i++)
 		{
 			TuneFreq(temp, Search);
 			CHQ = IsSigOK();
