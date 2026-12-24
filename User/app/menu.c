@@ -63,12 +63,13 @@ static void ApplyInvert(void)	{ DispInverse(gSettings.lcdInvert); }
 static void ToggleBaseline(void)
 {
 	gSettings.backlightBase = (gSettings.backlightBase > 500) ? 0 : 540;
+	Backlight_Apply();
 }
 
 static const MenuItem DisplayItems[] =
 {
 	{ "Brightness",     "%",   VALUE_U8,   &gSettings.backlight,     0, 100, .digits = 3, .apply = Backlight_Apply },
-	{ "DC Baseline",    "",    VALUE_U16,  &gSettings.backlightBase, 0, 999, .digits = 3, .apply = Backlight_Apply, .action = ToggleBaseline },
+	{ "DC Baseline",    "",    VALUE_U16,  &gSettings.backlightBase, 0, 999, .digits = 3, .apply = Backlight_Apply, .enter = ToggleBaseline },
 	{ "Backlight Time", "S",   VALUE_U16,  &gSettings.backlightTime, 0, 600, .step = 50, .digits = 2, .scale = 10 },
 	{ "Contrast",       "",    VALUE_U8,   &gSettings.contrast,      4, 223, .digits = 3, .apply = ApplyContrast },
 	{ "LCD Bias",       "",    VALUE_U8,   &gSettings.lcdBias,       0, 3, .text = TextBias, .apply = ApplyBias },

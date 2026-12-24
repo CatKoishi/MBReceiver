@@ -284,3 +284,14 @@ TEST(negative_offset_and_level_are_signed)
 	CHECK_EQ(sim_eeprom[3][0], 1);
 	CHECK_EQ(sim_eeprom[3][1] << 8 | sim_eeprom[3][2], 9500);
 }
+
+TEST(baseline_toggle_takes_effect_at_once)
+{
+	boot();
+	open_menu(1);
+	sim_press(KEY_DOWN);
+	int before = sim_backlight();
+	sim_press(KEY_OK);
+	CHECK(sim_screen_has("540"));
+	CHECK_EQ(sim_backlight() - before, 540 - 15);
+}

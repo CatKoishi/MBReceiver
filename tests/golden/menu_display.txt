@@ -204,17 +204,17 @@ screen 99C74746 backlight 537
 ## sim_press(KEY_DOWN)
 screen 4B01AFD2 backlight 537
 ## sim_press(KEY_OK)
-screen 4B01AFD2 backlight 537
+screen D2F76E4A backlight 1060
 ## sim_turn_left_knob(1)
 screen D94D8CA5 backlight 1061
 ## sim_press(KEY_OK)
-screen D94D8CA5 backlight 1061
+screen 51B21BD7 backlight 520
 ## sim_turn_left_knob(-1)
-screen 51B21BD7 backlight 1061
+screen 51B21BD7 backlight 520
 ## sim_press(KEY_MENU)
-screen E4A338A3 backlight 1061
+screen E4A338A3 backlight 520
 ## sim_press(KEY_MENU)
-screen 34237A70 backlight 1061
+screen 34237A70 backlight 520
 EEPROM 0:0 56 34 00 00 00 64 81 00 00 00 00 01 01 01 01 00
 EEPROM 0:16 FF 00 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
