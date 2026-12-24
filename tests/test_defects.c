@@ -247,3 +247,21 @@ TEST(interrupts_do_not_block)
 	sim_press(KEY_MENU);
 	CHECK_EQ(sim_blocking_isr_ms(), 0);
 }
+
+TEST(negative_offset_and_level_are_signed)
+{
+	/* 频偏 -2 kHz 的单声道台；88.50 信号为 -5 dBuV，不能被当成强信号 */
+	static const sim_station_t s[] = {
+		{ 8850, -50, 50, 50, 0, false }, { 9500, 450, 50, 50, -20, false },
+	};
+	sim_eeprom_defaults();
+	sim_set_stations(false, s, 2);
+	sim_boot();
+	open_menu(3);
+	for (int i = 0; i < 7; i++)
+		sim_press(KEY_DOWN);
+	sim_press(KEY_OK);
+	sim_run(50);
+	CHECK_EQ(sim_eeprom[3][0], 1);
+	CHECK_EQ(sim_eeprom[3][1] << 8 | sim_eeprom[3][2], 9500);
+}

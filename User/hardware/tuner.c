@@ -1014,13 +1014,13 @@ void GetRFStatReg(uint8_t way)
 	Get_Cmd(32 + nRFMode[nBandMode], 128+way, sts, 5);
 	bAFOK = (sts[0]&0x8000) >> 15;
 	nQSR = (sts[0]&0x3FF) / 10;
-	nRSSI = sts[1] / 10;
+	nRSSI = (int16_t)sts[1] / 10;	//电平和频偏是有符号数
 	nUSN = sts[2] / 10;
 	if(nRFMode[nBandMode] == RFMODE_FM)
 		nWAM = sts[3] / 10;
 	else
 		nWAM = sts[3];
-	nOffset = sts[4] / 10;
+	nOffset = (int16_t)sts[4] / 10;
 	
 //	if (nRFMode[nBandMode] == RFMODE_FM)  // In FM mode, SNR is NOT calibrated accurately. For reference only
 //		nSNR = (int)(0.46222375 * (float)nRSSI - 0.082495118 * (float)REG_USN) + 10;  // Emprical formula
