@@ -8,6 +8,7 @@
 #include "stdarg.h"
 #include "gui.h"
 #include "lowpower.h"
+#include "critical.h"
 #include "tuner_patch.h"
 
 /****************************************************************/
@@ -23,17 +24,19 @@ volatile uint8_t Ukey = 0;	//上按键
 volatile uint8_t Dkey = 0;	//下按键
 volatile uint8_t Okey = 0;	//确认按键
 volatile uint8_t Mkey = 0;	//目录按键
+static volatile uint8_t Mdebounce = 0;	//MENU键消抖倒计时，单位ms
+static volatile uint8_t Sdebounce = 0;	//MUTE键消抖倒计时，单位ms
 
 volatile uint16_t TIM1_count = 0;
 volatile uint16_t TIM2_count = 0;
 extern const unsigned short tone[];
 extern const unsigned char music[];
 
-uint8_t BAT_Volt = 37;
+volatile uint8_t BAT_Volt = 37;
 
 
 /********************Device********************/
-uint16_t irc40k_value = 40000;
+volatile uint16_t irc40k_value = 40000;
 uint8_t tuner_id = 14;
 uint8_t tuner_hw = 1;
 uint8_t tuner_sw = 2;
@@ -55,7 +58,7 @@ uint8_t nLCDFps = 0;
 bool bLCDInv = false;
 // 背光时间 0-600/10s
 uint16_t nBLTime = 0;
-uint16_t nBLTimeCount = 0;
+volatile uint16_t nBLTimeCount = 0;
 // LCD对比度 0x00-0xFF
 uint8_t nContrast = 0x7F;
 
@@ -99,12 +102,13 @@ uint8_t nFMSC = 2;
 uint8_t nFMSB = 2;
 
 /********************Indicator********************/
-bool bIIC_BUSY = false;
-bool bMenu = false;
-bool bFlagStatus = false;
-bool bFlagStereo = false;
-bool bFlagVolume = false;
-bool bFlagRDS = false;
+//中断只设置下面的标志，I2C和EEPROM操作都在主循环里完成
+volatile bool bMenu = false;
+volatile bool bFlagStatus = false;
+volatile bool bFlagStereo = false;
+volatile bool bFlagVolume = false;
+volatile bool bFlagRDS = false;
+volatile bool bFlagRTC = false;		//5分钟定时到
 //接收信号强度指示、超声波噪声检测/噪声比例、多径/同信道检测、接收信噪比、立体声指示
 int8_t nRSSI;     // Received signal strength, in dBuv
 uint16_t nUSN;		// FM:0-100%		AM:0-5000%
@@ -122,11 +126,11 @@ extern struct RDSData sRDSData;
 // 接收模式
 const uint8_t nRFMode[NUM_BANDS] =
 { RFMODE_AM, RFMODE_AM, RFMODE_AM, RFMODE_FM };  // 频段RF模式
-bool bSeek = false;
+volatile bool bSeek = false;
 
 // 音量
 uint8_t nVolume = 18;        // 音量控制, 0-31
-bool bMuted = false;    // 静音指示
+volatile bool bMuted = false;    // 静音指示
 
 // 当前的波段
 uint8_t nBandMode = BAND_FM;	//LW,MW,SW,FM
@@ -227,6 +231,31 @@ uint8_t nvvol = 0;
 //      while(i--) ;    
 //   }
 //}
+
+static void RTCTask(void);
+void AdjustVolume(int8_t dir);
+
+/**
+ * @brief  后台任务，所有等待用户操作的循环都要调用
+ */
+static void BackgroundTask(void)
+{
+	int8_t dir;
+	if(bFlagVolume == true)
+	{
+		IRQ_Lock();
+		bFlagVolume = false;
+		dir = rcode;
+		rcode = 0;
+		IRQ_Unlock();
+		AdjustVolume(dir);
+	}
+	if(bFlagRTC == true)
+	{
+		bFlagRTC = false;
+		RTCTask();
+	}
+}
 
 void flush_key(void)
 {
@@ -501,7 +530,6 @@ void DSP_WRITE_DATA(const uint8_t* data)
 void SetVolume(uint8_t vol)
 {
 	uint8_t data = 0x80;
-	bIIC_BUSY = true;
 	if(bBASS)
 		data |= 0x40;	//Set bit6 to 1
 	else
@@ -520,20 +548,13 @@ void SetVolume(uint8_t vol)
 		}
 	}
 	I2C_Transmit(0x9A, &data, 1);
-	bIIC_BUSY = false;
 }
 
 
 void AdjustVolume(int8_t dir)
 {
-	if(nVolume == 0 && dir == -1)
-		return;
-	nVolume = nVolume + dir;
-	if(nVolume>32)
-	{
-		nVolume = 32;
-		return;
-	}
+	if((dir > 0 && nVolume < 32) || (dir < 0 && nVolume > 0))
+		nVolume = nVolume + dir;
 	SetVolume(nVolume);
 }
 
@@ -544,7 +565,6 @@ void AdjustVolume(int8_t dir)
  */
 void SetFilter(int8_t f)
 {
-	bIIC_BUSY = true;
 	if (nRFMode[nBandMode] == RFMODE_FM)
 	{
 		if (nFMFilter == 0)
@@ -554,7 +574,6 @@ void SetFilter(int8_t f)
 	}
 	else
 		Set_Cmd(33, 10, 2, 0, 10 * M_AMFilter[f]);
-	bIIC_BUSY = false;
 }
 
 void AdjustFilter(int8_t dir)
@@ -969,9 +988,7 @@ void SetBias(void)
  */
 void TuneFreq(uint16_t freq, uint8_t mode)
 {
-	bIIC_BUSY = true;
 	Set_Cmd(32 + nRFMode[nBandMode], 1, 2, mode, freq);
-	bIIC_BUSY = false;
 }
 
 
@@ -1224,6 +1241,7 @@ void SearchAllCH()
 					CHQ = false;
 				}
 				GUI_SeekALL(nFastATS[0][0],nFastATS[13][1],temp,nBandChNum[nBandMode],false);
+				BackgroundTask();
 				temp = temp + nBandStepATS[nBandMode];
 				
 				if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//手动退出或存满
@@ -1262,6 +1280,7 @@ void SearchAllCH()
 				CHQ = false;
 			}
 			GUI_SeekALL(fmin,fmax,temp,nBandChNum[nBandMode],false);
+			BackgroundTask();
 			temp = temp + nBandStepATS[nBandMode];
 			
 			if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//手动退出或存满
@@ -1665,6 +1684,7 @@ void FuncWaveGen()
 	
 	while(1)
 	{
+		BackgroundTask();
 		if(Ukey != 0)
 		{
 			WaveSel--;
@@ -1782,6 +1802,7 @@ void MenuDisplay()
 	
 	while(1)
 	{
+		BackgroundTask();
 		if(Ukey != 0)
 		{
 			DispSel--;
@@ -1876,6 +1897,7 @@ void MenuAudio()
 	GUI_Menu_Audio(AudioSel, bFMEMS, bFMCEQ, nDeemphasis, nFMST, nAudioSource, nAudioGain, bBASS, true);
 	while(1)
 	{
+		BackgroundTask();
 		if(Ukey != 0)
 		{
 			AudioSel--;
@@ -1973,6 +1995,7 @@ void MenuTune()
 	GUI_Menu_Tune(TuneSel, nATSMode, nLowSig, nFMATSFmin, nFMATSFmax, bBIAS, nLevelOffset, nBandStepATS[BAND_MW], true);
 	while(1)
 	{
+		BackgroundTask();
 		if(Ukey != 0)
 		{
 			TuneSel--;
@@ -2071,7 +2094,8 @@ static void MenuMemoryEmpty(void)
 	DispString(1,9,"Empty Memory!",&Font8);
 	DispString(3,9,"Searching at Tuning Submenu",&Font8);
 	DispString(5,9,"Press Menu Key to Exit...",&Font8);
-	while(Mkey == 0);
+	while(Mkey == 0)
+		BackgroundTask();
 	flush_key();
 }
 
@@ -2093,6 +2117,7 @@ void MenuMemory()
 	MenuMemoryTune(MemSel);
 	while(1)
 	{
+		BackgroundTask();
 		if(lcode != 0)
 		{
 			MemSel = MemSel + lcode;
@@ -2150,6 +2175,7 @@ void MenuDevice()
 	
 	while(1)
 	{
+		BackgroundTask();
 		if(Okey != 0)
 		{
 			Okey = 0;
@@ -2171,6 +2197,7 @@ void MenuAdvance()
 	
 	while(1)
 	{
+		BackgroundTask();
 		if(Ukey != 0)
 		{
 			AdvSel--;
@@ -2262,6 +2289,7 @@ void MenuAPO()
 	
 	while(1)
 	{
+		BackgroundTask();
 		if(lcode != 0)
 		{
 			if( (nSleepTime <= 300 && lcode == -1) || (nSleepTime >= 7200 && lcode == 1) )
@@ -2298,6 +2326,7 @@ void MenuAbout()
 	
 	while(1)
 	{
+		BackgroundTask();
 		if(Ukey != 0 || Dkey != 0)
 		{
 			if(Ukey == 1 && stat == 0)
@@ -2323,6 +2352,7 @@ void MenuAbout()
 				if(music[i] != 11)
 					SetWaveGen(5,tone[music[i]],-100,tone[music[i]],-100);
 				i++;
+				BackgroundTask();
 				delay_ms(120);
 			}
 			i = 0;
@@ -2348,6 +2378,7 @@ void MenuMain()
 	
 	while(1)
 	{
+		BackgroundTask();
 		if(lcode != 0)
 			lcode = 0;
 		
@@ -2502,12 +2533,7 @@ void Tuner(void)
 			IsStereo();
 		}
 		
-		if(bFlagVolume == true)
-		{
-			bFlagVolume = false;
-			AdjustVolume(rcode);
-			rcode = 0;
-		}
+		BackgroundTask();
 		
 		if(bFlagRDS == true)
 		{
@@ -2527,33 +2553,14 @@ void EXTI_Callback(uint8_t exti_line)
 	switch(exti_line)
 	{
 		case 4 :{	//MENU -> PB4
-			delay_ms(10);
-			if(gpio_input_bit_get(GPIOB,GPIO_PIN_4) == RESET)
-			{
-				Mkey = 1;
-				nBLTimeCount = nBLTime;
-			}
+			if(Mdebounce == 0)
+				Mdebounce = 10;
 			exti_interrupt_flag_clear(EXTI_4);
 		};break;
 		
 		case 10 :{	//MUTE -> PC10
-			delay_ms(5);
-			if(gpio_input_bit_get(GPIOC,GPIO_PIN_10) == RESET)
-			{
-				if(bMuted == false)
-				{
-					bMuted = true;
-				}
-				else
-				{
-					bMuted = false;
-				}
-				nBLTimeCount = nBLTime;
-				if(bMenu == true)
-					SetVolume(nVolume);
-				else
-					bFlagVolume = true;
-			}
+			if(Sdebounce == 0)
+				Sdebounce = 5;
 			exti_interrupt_flag_clear(EXTI_10);
 		};break;
 		
@@ -2626,14 +2633,22 @@ void TIM_Callback(uint8_t tim)
 			lastA2 = nowA2;
 		}
 		
-		if(bMenu == true)
-		{
-			AdjustVolume(rcode);
-			rcode = 0;
-		}
-		else
+		if(rcode != 0)
 			bFlagVolume = true;
-			
+		
+		//MENU和MUTE键由外部中断触发，延时后仍为低电平才算按下
+		if(Mdebounce != 0 && --Mdebounce == 0 && gpio_input_bit_get(GPIOB,GPIO_PIN_4) == RESET)
+		{
+			Mkey = 1;
+			nBLTimeCount = nBLTime;
+		}
+		if(Sdebounce != 0 && --Sdebounce == 0 && gpio_input_bit_get(GPIOC,GPIO_PIN_10) == RESET)
+		{
+			bMuted = !bMuted;
+			bFlagVolume = true;
+			nBLTimeCount = nBLTime;
+		}
+		
 		/****************************************/
 		
 		timer_KEY--;
@@ -2805,12 +2820,12 @@ void TIM_Callback(uint8_t tim)
 			}
 		}
 		
-		if(bSeek == false && bIIC_BUSY == false && bMenu == false)
+		if(bSeek == false && bMenu == false)
 		{
 			bFlagStatus = true;
 		}
 		
-		if(bSeek == false && TIM2_count%10 == 0 && bIIC_BUSY == false && bMenu == false)
+		if(bSeek == false && TIM2_count%10 == 0 && bMenu == false)
 		{
 			bFlagStereo = true;
 		}
@@ -2840,7 +2855,14 @@ void ADC_Callback(uint8_t adc)
 
 void RTC_Callback(uint8_t line)
 {
-	static uint32_t runtime = 0;
+	bFlagRTC = true;
+}
+
+/**
+ * @brief  每5分钟在主循环里执行一次：定时关机，保存波段、频率和音量
+ */
+static void RTCTask(void)
+{
 	if(bAPO == true)
 		nSleepCount += 0*3600 + 5*60 + 0;
 	if(nSleepCount >= nSleepTime)

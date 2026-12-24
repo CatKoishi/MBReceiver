@@ -678,6 +678,9 @@ void rcu_periph_clock_disable(rcu_periph_enum p) { (void)p; }
 void nvic_irq_enable(uint8_t irq, uint8_t p, uint8_t s) { (void)irq; (void)p; (void)s; }
 void nvic_irq_disable(uint8_t irq) { (void)irq; }
 
+void IRQ_Lock(void) {}
+void IRQ_Unlock(void) {}
+
 void SYS_Init(void) {}
 void GPIO_Init(void) {}
 void Timer_Init(void) {}

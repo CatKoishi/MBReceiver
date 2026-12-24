@@ -41,7 +41,7 @@ OF SUCH DAMAGE.
 
 uint8_t ccnumber = 0;
 uint16_t temp[2] = {0};
-extern uint16_t irc40k_value;
+extern volatile uint16_t irc40k_value;
 
 
 /*!

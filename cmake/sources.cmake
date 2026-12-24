@@ -4,6 +4,7 @@ set(APP_SOURCES
   User/init.c
   User/systick.c
   User/lowpower.c
+  User/critical.c
   User/gd32f10x_it.c
   User/hardware/tuner.c
   User/hardware/tuneradapt.c

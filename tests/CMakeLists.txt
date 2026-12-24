@@ -2,7 +2,7 @@ find_package(Threads REQUIRED)
 include(${CMAKE_SOURCE_DIR}/cmake/sources.cmake)
 
 # 这些文件直接操作硬件，由 sim.c 代替
-set(HW_ONLY User/init.c User/systick.c User/lowpower.c User/hardware/at24cxx.c)
+set(HW_ONLY User/init.c User/systick.c User/lowpower.c User/critical.c User/hardware/at24cxx.c)
 set(TEST_SOURCES ${APP_SOURCES})
 list(REMOVE_ITEM TEST_SOURCES ${HW_ONLY})
 list(TRANSFORM TEST_SOURCES PREPEND ${CMAKE_SOURCE_DIR}/)

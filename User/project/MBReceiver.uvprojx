@@ -411,6 +411,11 @@
               <FilePath>..\lowpower.c</FilePath>
             </File>
             <File>
+              <FileName>critical.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\critical.c</FilePath>
+            </File>
+            <File>
               <FileName>README.txt</FileName>
               <FileType>5</FileType>
               <FilePath>..\README.txt</FilePath>

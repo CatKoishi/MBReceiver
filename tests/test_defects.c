@@ -207,3 +207,43 @@ TEST(am_memory_page_tunes_first_channel)
 	CHECK_EQ(sim_tuned_freq(), 639);
 	CHECK_EQ(sim_tuner_param(33, 1, 0), 1); /* Jump 模式只适用于 FM */
 }
+
+TEST(menu_does_not_write_volume_during_another_transfer)
+{
+	boot();
+	open_menu(6);
+	sim_tick_inside_bus = true;
+	sim_turn_left_knob(-1);
+	sim_press(KEY_DOWN);
+	sim_turn_left_knob(-1);
+	sim_tick_inside_bus = false;
+	CHECK_EQ(sim_bus_collisions(), 0);
+}
+
+TEST(rtc_autosave_does_not_corrupt_channel_write)
+{
+	static const uint16_t f[] = { 8800, 9500 };
+	uint8_t settings[39];
+	store_fm_channels(0, f);
+	sim_eeprom_defaults();
+	store_fm_channels(2, f);
+	sim_set_stations(false, fm, 4);
+	sim_boot();
+	sim_run(200);
+	memcpy(settings, sim_eeprom[0], sizeof settings);
+	sim_turn_left_knob(1);
+	sim_rtc_inside_eeprom = true; /* 存台写第一页时 5 分钟定时到 */
+	sim_long_press(KEY_OK);
+	CHECK(memcmp(settings, sim_eeprom[0], sizeof settings) == 0);
+	CHECK_EQ(sim_eeprom[3][0], 3);
+	CHECK_EQ(sim_bus_collisions(), 0);
+}
+
+TEST(interrupts_do_not_block)
+{
+	boot();
+	sim_press(KEY_MUTE);
+	sim_press(KEY_MUTE);
+	sim_press(KEY_MENU);
+	CHECK_EQ(sim_blocking_isr_ms(), 0);
+}

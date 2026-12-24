@@ -4,7 +4,7 @@
 
 bool IIC_WriteByte(uint8_t Data);
 extern uint16_t nBLBaseline;
-extern uint16_t irc40k_value;
+extern volatile uint16_t irc40k_value;
 
 /**************************************************************************************/
 
