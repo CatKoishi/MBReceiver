@@ -1554,7 +1554,7 @@ void GetTunerID(uint8_t *id, uint8_t *hw1, uint8_t *hw2, uint8_t *sw1, uint8_t *
 	*hw1 = (uint8_t)(str[1]>>8);
 	*hw2 = (uint8_t)(str[1]);
 	*sw1 = (uint8_t)(str[2]>>8);
-	*sw2 = (uint8_t)(str[1]);
+	*sw2 = (uint8_t)(str[2]);
 }
 
 /**
@@ -2138,7 +2138,8 @@ void MenuDevice()
 {
 	uint8_t dsp_hw2,dsp_sw2;
 	uint32_t mcuid[3] = {0};
-	uint16_t flash,sram,temperature,vref;
+	uint16_t flash,sram;
+	uint16_t temperature = 0, vref = 0;	//GetTempVref()在此基础上累加
 	GetTunerID(&tuner_id, &tuner_hw, &dsp_hw2, &tuner_sw, &dsp_sw2);
 	
 	GetMCUInfo(mcuid, &flash, &sram);

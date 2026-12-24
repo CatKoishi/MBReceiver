@@ -302,6 +302,17 @@ TEST(ui_other_menus)
 	finish("other_menus");
 }
 
+TEST(ui_device_page_calibration)
+{
+	defaults();
+	start();
+	STEP(menu(5));
+	STEP(sim_press(KEY_OK));
+	STEP(sim_press(KEY_MENU));
+	STEP(sim_press(KEY_MENU));
+	finish("device_page");
+}
+
 TEST(ui_auto_power_off)
 {
 	defaults();

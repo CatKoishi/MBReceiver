@@ -89,3 +89,14 @@ TEST(first_channel_is_saved)
 	CHECK_EQ(sim_eeprom[3][0], 1);
 	CHECK_EQ(sim_eeprom[3][1] << 8 | sim_eeprom[3][2], 10170);
 }
+
+TEST(device_page_shows_measured_values)
+{
+	boot();
+	open_menu(5);
+	CHECK(sim_screen_has("1.200"));  /* 1490 * 0.8056641 mV */
+	CHECK(sim_screen_has("29.6"));   /* 3575.58 - 1.873637 * 1750 */
+	CHECK(sim_screen_has("P2.24"));
+	CHECK(sim_screen_has("HW1.02"));
+	CHECK(sim_screen_has("SW2.24"));
+}
