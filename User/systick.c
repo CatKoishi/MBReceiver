@@ -35,8 +35,8 @@ OF SUCH DAMAGE.
 #include "gd32f10x.h"
 #include "systick.h"
 
-volatile static float count_1us = 0;
-volatile static float count_1ms = 0;
+static volatile float count_1us = 0;
+static volatile float count_1ms = 0;
 
 /*!
     \brief      configure systick

@@ -1,22 +1,5 @@
-#include "tuneradapt.h"
-#include "at24cxx.h"
-#include "soft_i2c.h"
+#include "board.h"
 #include "systick.h"
-
-extern uint16_t nBLBaseline;
-extern volatile uint16_t irc40k_value;
-
-/**************************************************************************************/
-
-uint32_t myabs(int32_t number)
-{
-	if(number<0)
-		return -number;
-	else
-		return number;
-}
-
-
 
 /**************************************************************************************/
 
@@ -80,11 +63,7 @@ void DAC_OutVol(uint8_t ch, uint16_t Voltage)
 		};break;
 		
 		case 2 : {	//BackLight
-			if(Voltage == 0)
-				output = 0;
-			else
-				output = (uint16_t)(10*Voltage+nBLBaseline);
-			dac_data_set(DAC1,DAC_ALIGN_12B_R, output);
+			dac_data_set(DAC1,DAC_ALIGN_12B_R, Voltage);
 			dac_software_trigger_enable(DAC1);
 		};break;
 	}
@@ -192,12 +171,32 @@ void rtc_set_alarm(uint32_t alarm)
 	nvic_irq_enable(RTC_IRQn,8,0);
 }
 
+//IRC40K每8个周期捕获一次，两次之间的计数。0表示还没有测完
+static volatile uint16_t capturePeriod;
+
+void rtc_calibration_irq(void)
+{
+	static bool second = false;
+	static uint16_t first;
+	uint16_t now = timer_channel_capture_value_register_read(TIMER4,TIMER_CH_3);
+	if(second)
+		capturePeriod = now - first;	//计数器溢出时按16位回绕
+	else
+		first = now;
+	second = !second;
+}
+
+/**
+ * @brief  以主时钟校准IRC40K
+ * @return IRC40K的实际频率 Hz
+ */
 uint16_t rtc_calibration(void)
 {
+	uint16_t osc;
 	/* init timer */
 	timer_ic_parameter_struct timer_icinitpara;
 	timer_parameter_struct timer_initpara;
-	irc40k_value = 0;
+	capturePeriod = 0;
 	
 	gpio_pin_remap_config(GPIO_TIMER4CH3_IREMAP,ENABLE);
 	
@@ -231,7 +230,7 @@ uint16_t rtc_calibration(void)
   timer_interrupt_enable(TIMER4,TIMER_INT_CH3);
 	/* TIMER4 counter enable */
 	timer_enable(TIMER4);
-	while(!irc40k_value);
+	while(!capturePeriod);
 	timer_interrupt_disable(TIMER4,TIMER_INT_CH3);
 	timer_interrupt_flag_clear(TIMER4,TIMER_INT_CH3);
 	nvic_irq_disable(TIMER4_IRQn);
@@ -240,77 +239,7 @@ uint16_t rtc_calibration(void)
 	timer_deinit(TIMER4);
 	rcu_periph_clock_disable(RCU_TIMER4);
 	
-	irc40k_value = 108000000 * 8 / irc40k_value;
-	
-	rtc_set_osc(irc40k_value);
-	
-	return irc40k_value;
+	osc = 108000000 * 8 / capturePeriod;
+	rtc_set_osc(osc);
+	return osc;
 }
-
-/**************************************************************************************/
-
-//PB10,11 -> SCL,SDA，收音芯片和耳放共用
-static const SoftI2C TunerBus = { GPIOB, GPIO_PIN_10, GPIO_PIN_11 };
-
-void I2C_Transmit(uint8_t addr, const uint8_t *data, uint16_t size)
-{
-	SoftI2C_Write(&TunerBus, addr, data, size);
-}
-
-void I2C_Receive(uint8_t addr, uint8_t *data, uint16_t size)
-{
-	SoftI2C_Read(&TunerBus, addr, data, size);
-}
-
-/**************************************************************************************/
-
-void EEPROM_WriteCH(uint8_t band,uint16_t len,uint16_t * data)
-{
-	uint8_t temp[256] = {0};
-	uint16_t tempdata = 0;
-	uint16_t i =0;
-	
-	temp[0] = len;	//第一个为台数
-	for (i = 0; i < len; i++)
-	{
-		tempdata = data[i];
-		temp[2*i + 1] = (uint8_t)(tempdata >> 8);
-		temp[2*i + 2] = (uint8_t)(tempdata);
-	}
-	
-	if(band == 0)
-		eeprom_write(band, 0x80, temp, 128U);
-	else
-		eeprom_write(band, 0x00, temp, 256U);
-}
-
-
-uint8_t EEPROM_ReadCH(uint8_t band, uint16_t *data)
-{
-	uint16_t i = 0;
-	uint8_t tempdata[256] = {0};
-	
-	if(band == 0)	//LW
-	{
-		eeprom_read(band, 0x80, tempdata, 128U);
-	}
-	else
-	{
-		eeprom_read(band, 0x00, tempdata, 256U);
-	}
-	
-	if(tempdata[0] > 100)
-		return 0;
-	
-	for (i = 0; i < tempdata[0]; i++)
-	{
-		data[i] = ((uint16_t)tempdata[2*i + 1]) << 8;
-		data[i] |= tempdata[2*i + 2];
-	}
-	return tempdata[0];
-}
-
-
-
-
-

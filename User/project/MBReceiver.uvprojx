@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>GD32F10X_HD</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\User;..\..\Firmware\GD32F10x_standard_peripheral\Include;..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F10x\Include;..\hardware</IncludePath>
+              <IncludePath>..\..\User;..\..\Firmware\GD32F10x_standard_peripheral\Include;..\..\Firmware\CMSIS;..\..\Firmware\CMSIS\GD\GD32F10x\Include;..\hardware;..\app</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -563,17 +563,72 @@
           </Files>
         </Group>
         <Group>
+          <GroupName>App</GroupName>
+          <Files>
+            <File>
+              <FileName>radio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\radio.c</FilePath>
+            </File>
+            <File>
+              <FileName>menu.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\menu.c</FilePath>
+            </File>
+            <File>
+              <FileName>menu_pages.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\menu_pages.c</FilePath>
+            </File>
+            <File>
+              <FileName>seek.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\seek.c</FilePath>
+            </File>
+            <File>
+              <FileName>channels.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\channels.c</FilePath>
+            </File>
+            <File>
+              <FileName>settings.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\settings.c</FilePath>
+            </File>
+            <File>
+              <FileName>band.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\band.c</FilePath>
+            </File>
+            <File>
+              <FileName>input.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\input.c</FilePath>
+            </File>
+            <File>
+              <FileName>backlight.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\backlight.c</FilePath>
+            </File>
+            <File>
+              <FileName>power.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\app\power.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
           <GroupName>user</GroupName>
           <Files>
             <File>
-              <FileName>tuner.c</FileName>
+              <FileName>tef668x.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\hardware\tuner.c</FilePath>
+              <FilePath>..\hardware\tef668x.c</FilePath>
             </File>
             <File>
-              <FileName>tuneradapt.c</FileName>
+              <FileName>board.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\hardware\tuneradapt.c</FilePath>
+              <FilePath>..\hardware\board.c</FilePath>
             </File>
             <File>
               <FileName>soft_i2c.c</FileName>
@@ -606,14 +661,14 @@
               <FilePath>..\hardware\gui.c</FilePath>
             </File>
             <File>
-              <FileName>tuneradapt.h</FileName>
+              <FileName>board.h</FileName>
               <FileType>5</FileType>
-              <FilePath>..\hardware\tuneradapt.h</FilePath>
+              <FilePath>..\hardware\board.h</FilePath>
             </File>
             <File>
-              <FileName>tuner_patch.h</FileName>
+              <FileName>tef668x_patch.h</FileName>
               <FileType>5</FileType>
-              <FilePath>..\hardware\tuner_patch.h</FilePath>
+              <FilePath>..\hardware\tef668x_patch.h</FilePath>
             </File>
             <File>
               <FileName>pic.h</FileName>

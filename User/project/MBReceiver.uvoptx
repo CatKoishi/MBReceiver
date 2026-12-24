@@ -631,8 +631,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\hardware\tuner.c</PathWithFileName>
-      <FilenameWithoutPath>tuner.c</FilenameWithoutPath>
+      <PathWithFileName>..\hardware\tef668x.c</PathWithFileName>
+      <FilenameWithoutPath>tef668x.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -643,8 +643,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\hardware\tuneradapt.c</PathWithFileName>
-      <FilenameWithoutPath>tuneradapt.c</FilenameWithoutPath>
+      <PathWithFileName>..\hardware\board.c</PathWithFileName>
+      <FilenameWithoutPath>board.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -715,8 +715,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\hardware\tuneradapt.h</PathWithFileName>
-      <FilenameWithoutPath>tuneradapt.h</FilenameWithoutPath>
+      <PathWithFileName>..\hardware\board.h</PathWithFileName>
+      <FilenameWithoutPath>board.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -727,8 +727,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\hardware\tuner_patch.h</PathWithFileName>
-      <FilenameWithoutPath>tuner_patch.h</FilenameWithoutPath>
+      <PathWithFileName>..\hardware\tef668x_patch.h</PathWithFileName>
+      <FilenameWithoutPath>tef668x_patch.h</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>

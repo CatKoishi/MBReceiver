@@ -35,13 +35,11 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSI
 OF SUCH DAMAGE.
 */
 #include "gd32f10x_it.h"
-#include "tuner.h"
-#include "tuneradapt.h"
-#include "systick.h"
-
-uint8_t ccnumber = 0;
-uint16_t temp[2] = {0};
-extern volatile uint16_t irc40k_value;
+#include "board.h"
+#include "input.h"
+#include "backlight.h"
+#include "power.h"
+#include "radio.h"
 
 
 /*!
@@ -147,92 +145,78 @@ void SysTick_Handler(void)
 }
 
 
+//MENU -> PB4
 void EXTI4_IRQHandler(void)
 {
-  if(exti_interrupt_flag_get(EXTI_4) != RESET)	//MENU
+	if(exti_interrupt_flag_get(EXTI_4) != RESET)
 	{
-		EXTI_Callback(4);
-  }
-}
-
-
-
-void EXTI10_15_IRQHandler(void)
-{
-	if(exti_interrupt_flag_get(EXTI_10) != RESET)	//MUTE
-	{
-		EXTI_Callback(10);
+		exti_interrupt_flag_clear(EXTI_4);
+		Input_EdgeMenu();
 	}
 }
 
+//MUTE -> PC10
+void EXTI10_15_IRQHandler(void)
+{
+	if(exti_interrupt_flag_get(EXTI_10) != RESET)
+	{
+		exti_interrupt_flag_clear(EXTI_10);
+		Input_EdgeMute();
+	}
+}
+
+//电池电压
 void ADC0_1_IRQHandler(void)
 {
 	if(adc_interrupt_flag_get(ADC0,ADC_INT_FLAG_EOC) != RESET)
 	{
-		ADC_Callback(0);
+		adc_interrupt_flag_clear(ADC0,ADC_INT_FLAG_EOC);
+		Battery_ConversionDone(ADC_RDATA(ADC0));
 	}
 }
 
-
+//1ms
 void TIMER1_IRQHandler(void)
 {
 	if(timer_interrupt_flag_get(TIMER1, TIMER_INT_FLAG_UP) != RESET)
 	{
-		TIM_Callback(1);
+		timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
+		Radio_Tick1ms();
+		Input_Tick1ms();
 	}
 }
 
+//100ms
 void TIMER2_IRQHandler(void)
 {
 	if(timer_interrupt_flag_get(TIMER2, TIMER_INT_FLAG_UP) != RESET)
 	{
-		TIM_Callback(2);
+		timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
+		Backlight_Tick100ms();
+		Radio_Tick100ms();
+		Battery_Tick100ms();
 	}
 }
 
-/**
-  * @brief  This function handles TIMER4 interrupt request.
-  * @param  None
-  * @retval None
-  */
+//IRC40K校准
 void TIMER4_IRQHandler(void)
 {
-    if(SET == timer_interrupt_flag_get(TIMER4,TIMER_INT_CH3))
-		{
-			if(0 == ccnumber){
-				/* read channel 0 capture value */
-				temp[0] = timer_channel_capture_value_register_read(TIMER4,TIMER_CH_3);
-				ccnumber = 1;
-			}else if(1 == ccnumber){
-				/* read channel 0 capture value */
-				temp[1] = timer_channel_capture_value_register_read(TIMER4,TIMER_CH_3);
-				if(temp[1] > temp[0])
-					irc40k_value = temp[1] - temp[0];
-				else
-					irc40k_value = ((0xFFFF - temp[0]) + temp[1]); 
-				ccnumber = 0;
-			}
-			/* clear channel 0 interrupt bit */
-			timer_interrupt_flag_clear(TIMER4,TIMER_INT_CH3);
-    }
+	if(timer_interrupt_flag_get(TIMER4, TIMER_INT_CH3) != RESET)
+	{
+		rtc_calibration_irq();
+		timer_interrupt_flag_clear(TIMER4, TIMER_INT_CH3);
+	}
 }
 
-/*!
-    \brief      this function handles RTC global interrupt request
-    \param[in]  none
-    \param[out] none
-    \retval     none
-*/
+//每5分钟一次
 void RTC_IRQHandler(void)
 {
-	if (rtc_flag_get(RTC_FLAG_ALARM) != RESET){
-		/* clear the RTC second interrupt flag*/
+	if(rtc_flag_get(RTC_FLAG_ALARM) != RESET)
+	{
 		rtc_flag_clear(RTC_FLAG_ALARM);
-		/* wait until last write operation on RTC registers has finished */
 		rtc_lwoff_wait();
 		rtc_set_time(0);
 		rtc_lwoff_wait();
-		
-		RTC_Callback(1);
+		Radio_TickRTC();
 	}
 }

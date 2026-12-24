@@ -1,0 +1,65 @@
+#ifndef __SETTINGS_H
+#define __SETTINGS_H
+
+//用户设置，以及断电前的波段、频率和音量
+
+#include "gd32f10x.h"
+#include "stdbool.h"
+#include "band.h"
+#include "tef668x.h"
+
+typedef struct
+{
+	//Display
+	uint8_t backlight;		//背光亮度 0-100%
+	uint16_t backlightBase;		//背光基线
+	uint16_t backlightTime;		//背光时间 0-600，单位0.1s，0为常亮
+	uint8_t contrast;		//LCD对比度 0x00-0xFF
+	uint8_t lcdBias;		//屏幕偏压 0->1/6, 1->1/7, 2->1/8, 3->1/9
+	uint8_t lcdFps;			//屏幕扫描速度 0->76fps, 1->95fps, 2->132fps, 3->168fps
+	bool lcdInvert;			//屏幕反显
+	
+	//Audio
+	bool bass;			//低频3dB增益
+	uint8_t stereoMode;		//0->单声道 1->立体声 2-4->FMSI
+	bool channelEqualizer;		//频道均衡器
+	bool mphSuppression;		//增强多径效应抑制器
+	uint8_t deemphasis;		//去加重 0->关 1->50us 2->75us
+	uint8_t audioSource;		//音频输出 0->Radio, 1->MPX+Mono
+	int8_t audioGain;		//音频增益 [-40dB,+24dB]
+	
+	//Tuning
+	uint8_t seekMode;		//搜台模式，见SEEK_xxx
+	uint8_t seekLevel;		//搜台信号阈值 dBuV
+	uint16_t scanMin;		//FM全频段搜台范围
+	uint16_t scanMax;
+	int8_t levelOffset;		//线路增益 [-48,+15]dB
+	
+	//Advance
+	uint8_t profile[TEF_PROFILE_NUM];
+	
+	//Device
+	uint16_t lsiFreq;		//IRC40K校准值 Hz
+	uint8_t tunerId;
+	uint8_t tunerHw;
+	uint8_t tunerSw;
+	
+	uint16_t sleepTime;		//定时关机 s
+} Settings;
+
+#define SEEK_SLOW	0
+#define SEEK_FAST	1
+#define SEEK_AF		2
+
+#define VOLUME_MAX	32	//32在31的基础上再增加6dB
+
+extern Settings gSettings;
+
+bool Settings_Load(void);	//EEPROM中没有有效设置时返回false，并保持默认值
+void Settings_Save(void);
+
+//断电记忆，只写入有变化的部分
+void State_Load(uint8_t *band, uint16_t *freq, uint8_t *volume);
+void State_Save(uint8_t band, const uint16_t *freq, uint8_t volume);
+
+#endif

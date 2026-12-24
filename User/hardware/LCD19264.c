@@ -12,7 +12,7 @@
 
 
 #include "LCD19264.h"
-#include "tuneradapt.h"
+#include "board.h"
 #include "stdint.h"
 #include "gd32f10x.h"
 #include "systick.h"
@@ -151,7 +151,7 @@ void DispPic(uint8_t page, uint8_t column, uint8_t x ,uint8_t y ,const unsigned 
  */
 void DispChar(uint8_t page, uint8_t column, char ascii, sFONT* font)
 {
-	uint8_t i, ch;
+	uint8_t i;
 	char stdch = ascii;
 	if(stdch < 32 || stdch > 126)
 		stdch = '?';
@@ -232,22 +232,7 @@ void DispStringPart(uint8_t page, uint8_t column, const char* text, sFONT* font,
 }
 
 
-void DispNumber(uint8_t page, uint8_t column, int32_t number, sFONT* font, uint8_t length)
-{
-	int32_t num = number;
-	uint8_t x = column;
-}
-
 /****************************************************************/
-
-/**
- * @brief  LCD背光模式
- * @param  lumi 0-100 背光强度
- */
-void DispBacklight(uint8_t lumi)
-{
-	DAC_OutVol(2, lumi);	//背光开启
-}
 
 /**
  * @brief  LCD对比度
@@ -308,7 +293,7 @@ void DispPower(uint8_t mode)
 	else if (mode ==1)
 	{
 		transfer_command(0xAE);	//PD = 0 省电模式
-		DispBacklight(0);		//关闭背光
+		DAC_OutVol(BLSIG_CH, 0);	//关闭背光
 	}
 	delay_ms(300);	//最小250ms以关闭或开启LCD升压电路
 }
@@ -335,7 +320,7 @@ void LCD_Init()
 	transfer_command(0x79); //微调对比度的值，可设置范围0x00～0xFF
 	DispFill(1,1,192,64,0);	//清空显存
 	transfer_command(0xAF); //开显示
-	DAC_Start(2);
+	DAC_Start(BLSIG_CH);
 	delay_ms(5);
 }
 

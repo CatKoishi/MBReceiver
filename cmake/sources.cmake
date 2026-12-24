@@ -6,8 +6,18 @@ set(APP_SOURCES
   User/lowpower.c
   User/critical.c
   User/gd32f10x_it.c
-  User/hardware/tuner.c
-  User/hardware/tuneradapt.c
+  User/app/band.c
+  User/app/settings.c
+  User/app/channels.c
+  User/app/input.c
+  User/app/backlight.c
+  User/app/power.c
+  User/app/radio.c
+  User/app/seek.c
+  User/app/menu.c
+  User/app/menu_pages.c
+  User/hardware/tef668x.c
+  User/hardware/board.c
   User/hardware/soft_i2c.c
   User/hardware/at24cxx.c
   User/hardware/LCD19264.c
@@ -16,4 +26,4 @@ set(APP_SOURCES
   User/hardware/gui.c
   User/hardware/rds.c
 )
-set(APP_INCLUDE_DIRS User User/hardware)
+set(APP_INCLUDE_DIRS User User/app User/hardware)

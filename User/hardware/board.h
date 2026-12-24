@@ -1,9 +1,14 @@
-#ifndef __TUNERADAPT_H
-#define __TUNERADAPT_H
+#ifndef __BOARD_H
+#define __BOARD_H
+
+//板上外设：DAC、ADC内部通道、RTC
 
 #include "gd32f10x.h"
+#include "stdbool.h"
 
-uint32_t myabs(int32_t number);
+//DAC通道
+#define RFSIG_CH	1	//PA4，信号质量指示
+#define BLSIG_CH	2	//PA5，LCD背光
 
 void EXTI_Enable(void);
 void EXTI_Disable(void);
@@ -19,12 +24,6 @@ void rtc_set_osc(uint16_t osc);
 void rtc_set_time(uint32_t time);
 void rtc_set_alarm(uint32_t alarm);
 uint16_t rtc_calibration(void);
-
-void I2C_Transmit(uint8_t addr, const uint8_t *data, uint16_t size);
-void I2C_Receive(uint8_t addr, uint8_t *data, uint16_t size);
-
-void EEPROM_WriteCH(uint8_t band,uint16_t len,uint16_t * data);
-uint8_t EEPROM_ReadCH(uint8_t band, uint16_t *data);
-
+void rtc_calibration_irq(void);		//TIMER4捕获中断
 
 #endif
