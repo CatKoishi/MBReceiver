@@ -194,3 +194,16 @@ TEST(delete_only_channel_leaves_empty_list)
 	sim_press(KEY_DOWN); /* 没有存台时不应改变频率 */
 	CHECK_EQ(sim_tuned_freq(), 10170);
 }
+
+TEST(am_memory_page_tunes_first_channel)
+{
+	sim_eeprom_defaults();
+	sim_eeprom[0][64] = 1; /* 开机停在 MW */
+	sim_eeprom[1][0] = 1;
+	sim_eeprom[1][1] = 639 >> 8;
+	sim_eeprom[1][2] = 639 & 0xFF;
+	sim_boot();
+	open_menu(4);
+	CHECK_EQ(sim_tuned_freq(), 639);
+	CHECK_EQ(sim_tuner_param(33, 1, 0), 1); /* Jump 模式只适用于 FM */
+}

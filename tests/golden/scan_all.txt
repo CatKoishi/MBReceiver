@@ -184,7 +184,7 @@ EEPROM 0:16 FF 00 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 1D37E271 backlight 515
-CMD 33 1: 4 153
+CMD 33 1: 1 153
 ## sim_turn_left_knob(1)
 screen 41E127DD backlight 515
 CMD 33 1: 1 198
@@ -244,7 +244,7 @@ EEPROM 0:16 FF 00 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 56A8BDB6 backlight 515
-CMD 33 1: 4 639
+CMD 33 1: 1 639
 ## sim_turn_left_knob(1)
 screen EF1BBC7A backlight 515
 CMD 33 1: 1 981
@@ -304,7 +304,7 @@ EEPROM 0:16 FF 00 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 6FEE29A7 backlight 515
-CMD 33 1: 4 5975
+CMD 33 1: 1 5975
 ## sim_turn_left_knob(1)
 screen 1CA28C73 backlight 515
 CMD 33 1: 1 9730
@@ -427,7 +427,7 @@ EEPROM 0:16 FF 01 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 1D37E271 backlight 515
-CMD 33 1: 4 153
+CMD 33 1: 1 153
 ## sim_turn_left_knob(1)
 screen 41E127DD backlight 515
 CMD 33 1: 1 198
@@ -487,7 +487,7 @@ EEPROM 0:16 FF 01 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 56A8BDB6 backlight 515
-CMD 33 1: 4 639
+CMD 33 1: 1 639
 ## sim_turn_left_knob(1)
 screen EF1BBC7A backlight 515
 CMD 33 1: 1 981
@@ -547,7 +547,7 @@ EEPROM 0:16 FF 01 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 6FEE29A7 backlight 515
-CMD 33 1: 4 5975
+CMD 33 1: 1 5975
 ## sim_turn_left_knob(1)
 screen 1CA28C73 backlight 515
 CMD 33 1: 1 9730
@@ -709,7 +709,7 @@ EEPROM 0:16 FF 02 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 1D37E271 backlight 515
-CMD 33 1: 4 153
+CMD 33 1: 1 153
 ## sim_turn_left_knob(1)
 screen 41E127DD backlight 515
 CMD 33 1: 1 198
@@ -769,7 +769,7 @@ EEPROM 0:16 FF 02 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 56A8BDB6 backlight 515
-CMD 33 1: 4 639
+CMD 33 1: 1 639
 ## sim_turn_left_knob(1)
 screen EF1BBC7A backlight 515
 CMD 33 1: 1 981
@@ -829,7 +829,7 @@ EEPROM 0:16 FF 02 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
 EEPROM 0:32 02 02 0E 01 02 0E 10
 ## menu(4)
 screen 6FEE29A7 backlight 515
-CMD 33 1: 4 5975
+CMD 33 1: 1 5975
 ## sim_turn_left_knob(1)
 screen 1CA28C73 backlight 515
 CMD 33 1: 1 9730

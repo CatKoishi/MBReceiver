@@ -2075,6 +2075,12 @@ static void MenuMemoryEmpty(void)
 	flush_key();
 }
 
+//试听第index个台，index从1开始。Jump模式只适用于FM
+static void MenuMemoryTune(uint8_t index)
+{
+	TuneFreq(nChannelFreq[nBandMode][index-1], (nBandMode == BAND_FM) ? Jump : Preset);
+}
+
 void MenuMemory()
 {
 	uint8_t MemSel = 1;
@@ -2084,7 +2090,7 @@ void MenuMemory()
 		return;
 	}
 	GUI_Menu_Memory(MemSel, nBandMode, nBandChNum[nBandMode], nChannelFreq[nBandMode], true);
-	TuneFreq(nChannelFreq[nBandMode][MemSel-1], Jump);
+	MenuMemoryTune(MemSel);
 	while(1)
 	{
 		if(lcode != 0)
@@ -2095,10 +2101,7 @@ void MenuMemory()
 			else if(MemSel > nBandChNum[nBandMode])
 				MemSel = nBandChNum[nBandMode];
 			lcode = 0;
-			if(nBandMode == BAND_FM)
-				TuneFreq(nChannelFreq[nBandMode][MemSel-1], Jump);
-			else
-				TuneFreq(nChannelFreq[nBandMode][MemSel-1], Preset);
+			MenuMemoryTune(MemSel);
 			GUI_Menu_Memory(MemSel, nBandMode, nBandChNum[nBandMode], nChannelFreq[nBandMode], false);
 		}
 		
@@ -2116,7 +2119,7 @@ void MenuMemory()
 				}
 				if(MemSel > nBandChNum[nBandMode])
 					MemSel = nBandChNum[nBandMode];
-				TuneFreq(nChannelFreq[nBandMode][MemSel-1], Jump);
+				MenuMemoryTune(MemSel);
 				GUI_Menu_Memory(MemSel, nBandMode, nBandChNum[nBandMode], nChannelFreq[nBandMode], true);
 			}
 			Okey = 0;
