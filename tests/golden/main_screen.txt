@@ -96,33 +96,33 @@ CMD 48 11: 0
 CMD 32 39: 0
 CMD 33 39: 0
 ## sim_run(3000)
-screen DB7F889D backlight 515
+screen 43C4C853 backlight 515
 ## sim_turn_left_knob(3)
-screen 2AA1E5CE backlight 515
+screen F7477F10 backlight 515
 CMD 32 1: 1 10180
 CMD 32 1: 1 10190
 CMD 32 1: 1 10200
 ## sim_turn_left_knob(-5)
-screen 9B33B2C7 backlight 515
+screen DD4E3CFD backlight 515
 CMD 32 1: 1 10190
 CMD 32 1: 1 10180
 CMD 32 1: 1 10170
 CMD 32 1: 1 10160
 CMD 32 1: 1 10150
 ## sim_press(KEY_STEP)
-screen CE9F803F backlight 515
+screen 8FEAF615 backlight 515
 ## sim_turn_left_knob(1)
-screen 24944C78 backlight 515
+screen 40C0A1AA backlight 515
 CMD 32 1: 1 10151
 ## sim_press(KEY_STEP)
-screen 5F2058D0 backlight 515
+screen A8D4E362 backlight 515
 ## sim_press(KEY_OK)
-screen E7559E71 backlight 515
+screen 6D0CAC17 backlight 515
 ## sim_turn_left_knob(1)
-screen 8BFDBC49 backlight 515
+screen 4484762F backlight 515
 CMD 32 10: 0 560 1000 1000
 ## sim_turn_left_knob(17)
-screen D7566F79 backlight 515
+screen 8538435F backlight 515
 CMD 32 10: 0 640 1000 1000
 CMD 32 10: 0 720 1000 1000
 CMD 32 10: 0 840 1000 1000
@@ -139,7 +139,7 @@ CMD 32 10: 0 2540 1000 1000
 CMD 32 10: 0 2870 1000 1000
 CMD 32 10: 0 3110 1000 1000
 ## sim_turn_left_knob(-18)
-screen E7559E71 backlight 515
+screen 6D0CAC17 backlight 515
 CMD 32 10: 0 2870 1000 1000
 CMD 32 10: 0 2540 1000 1000
 CMD 32 10: 0 2360 1000 1000
@@ -157,9 +157,9 @@ CMD 32 10: 0 640 1000 1000
 CMD 32 10: 0 560 1000 1000
 CMD 32 10: 1 2360 1000 1000
 ## sim_press(KEY_OK)
-screen 5F2058D0 backlight 515
+screen A8D4E362 backlight 515
 ## sim_turn_right_knob(-20)
-screen 1316A098 backlight 515
+screen 6147A88A backlight 515
 VOL 91
 VOL 90
 VOL 8F
@@ -179,7 +179,7 @@ VOL 82
 VOL 81
 VOL 80
 ## sim_turn_right_knob(25)
-screen 7A0194C8 backlight 515
+screen 7023186E backlight 515
 VOL 81
 VOL 82
 VOL 83
@@ -206,7 +206,7 @@ VOL 97
 VOL 98
 VOL 99
 ## sim_press(KEY_MUTE)
-screen E9607625 backlight 515
+screen 962B838F backlight 515
 VOL 80
 ## sim_press(KEY_MUTE)
 screen 7A0194C8 backlight 515

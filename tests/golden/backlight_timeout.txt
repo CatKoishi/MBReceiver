@@ -96,13 +96,13 @@ CMD 48 11: 0
 CMD 32 39: 0
 CMD 33 39: 0
 ## sim_run(4500)
-screen DB7F889D backlight 515
+screen 43C4C853 backlight 515
 ## sim_run(1000)
-screen DB7F889D backlight 515
+screen 43C4C853 backlight 0
 ## sim_turn_right_knob(1)
-screen 2B772DA6 backlight 515
+screen A09CF824 backlight 0
 VOL 93
 ## sim_run(200)
-screen 2B772DA6 backlight 515
+screen A09CF824 backlight 515
 ## sim_run(5000)
-screen 2B772DA6 backlight 515
+screen A09CF824 backlight 0

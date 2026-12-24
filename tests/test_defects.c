@@ -44,3 +44,10 @@ TEST(volume_knob_still_works_in_menu)
 	sim_press(KEY_MUTE);
 	CHECK_EQ(sim_volume_reg(), 0x80 | 20);
 }
+
+TEST(timer2_irq_clears_its_own_flag)
+{
+	boot();
+	sim_run(1000);
+	CHECK_EQ(sim_stuck_irqs(), 0);
+}

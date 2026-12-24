@@ -184,7 +184,7 @@ void TIMER1_IRQHandler(void)
 
 void TIMER2_IRQHandler(void)
 {
-	if(timer_interrupt_flag_get(TIMER1, TIMER_INT_FLAG_UP) != RESET)
+	if(timer_interrupt_flag_get(TIMER2, TIMER_INT_FLAG_UP) != RESET)
 	{
 		TIM_Callback(2);
 	}
