@@ -62,3 +62,12 @@ TEST(volume_32_sets_gain_bit)
 	sim_turn_right_knob(3);
 	CHECK_EQ(sim_volume_reg(), 0x80 | 0x20 | 31);
 }
+
+TEST(volume_32_survives_power_cycle)
+{
+	sim_eeprom_defaults();
+	sim_eeprom[0][73] = 32;
+	sim_boot();
+	sim_run(10);
+	CHECK_EQ(sim_volume_reg(), 0x80 | 0x20 | 31);
+}

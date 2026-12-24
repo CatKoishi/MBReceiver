@@ -384,7 +384,7 @@ bool EEPROM_Dump_Setting(void)
 		nvfreq[BAND_FM] = tempdata;
 	}
 	
-	if(nvdata[9] <= 31)
+	if(nvdata[9] <= 32)
 	{
 		nVolume = nvdata[9];
 		nvvol = nvdata[9];
