@@ -183,38 +183,38 @@ screen 242BB5D8 backlight 515
 screen 8B98436F backlight 515
 CMD 32 1: 4 10170
 ## sim_press(KEY_DOWN)
+screen A1CB70DE backlight 515
+CMD 32 1: 4 10360
+## sim_press(KEY_DOWN)
 screen 242BB5D8 backlight 515
 CMD 32 1: 4 9500
 ## sim_press(KEY_DOWN)
 screen 8B98436F backlight 515
 CMD 32 1: 4 10170
-## sim_press(KEY_DOWN)
+## sim_press(KEY_UP)
 screen 242BB5D8 backlight 515
 CMD 32 1: 4 9500
 ## sim_press(KEY_UP)
-screen A6DC3A7E backlight 515
+screen A1CB70DE backlight 515
+CMD 32 1: 4 10360
+## sim_press(KEY_UP)
+screen 8B98436F backlight 515
 CMD 32 1: 4 10170
 ## sim_press(KEY_UP)
-screen D9498644 backlight 515
-CMD 32 1: 4 9500
-## sim_press(KEY_UP)
-screen 83F05C4E backlight 515
-CMD 32 1: 4 10170
-## sim_press(KEY_UP)
-screen D9498644 backlight 515
+screen 242BB5D8 backlight 515
 CMD 32 1: 4 9500
 ## menu(4)
-screen E0B9FAA1 backlight 515
+screen 80FD5460 backlight 515
 CMD 32 1: 4 9500
 ## sim_turn_left_knob(1)
-screen 5D116D6D backlight 515
+screen 2AB7D4FC backlight 515
 CMD 32 1: 4 10170
 ## sim_turn_left_knob(-1)
-screen E0B9FAA1 backlight 515
+screen 80FD5460 backlight 515
 CMD 32 1: 4 9500
 ## sim_long_press(KEY_OK)
-screen FD7E162D backlight 515
-EEPROM 3:0 02 27 BA 27 BA 00 00 00 00 00 00 00 00 00 00 00
+screen 780F9EFC backlight 515
+EEPROM 3:0 02 27 BA 28 78 00 00 00 00 00 00 00 00 00 00 00
 EEPROM 3:16 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 EEPROM 3:32 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 EEPROM 3:48 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00

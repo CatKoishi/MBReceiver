@@ -1382,16 +1382,19 @@ bool AddChannel(void)
 		return true;
 	}
 	
-	uint8_t i = 0;
-	for(i = nBandChNum[nBandMode] - 1;i >= 0;i--)
+	int8_t i = 0;
+	//先查重再后移，否则重复存台会覆盖后面的台
+	for(i = 0;i < nBandChNum[nBandMode];i++)
 	{
-		
 		if(nBandFreq[nBandMode]==nChannelFreq[nBandMode][i])
 		{
 			nBandCh[nBandMode] = i;
 			return true;	//same
 		}
-		else if(nBandFreq[nBandMode]<nChannelFreq[nBandMode][i])
+	}
+	for(i = nBandChNum[nBandMode] - 1;i >= 0;i--)
+	{
+		if(nBandFreq[nBandMode]<nChannelFreq[nBandMode][i])
 			nChannelFreq[nBandMode][i+1] = nChannelFreq[nBandMode][i];	//后移
 		else if(nBandFreq[nBandMode]>nChannelFreq[nBandMode][i])
 		{

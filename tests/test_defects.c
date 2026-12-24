@@ -90,6 +90,25 @@ TEST(first_channel_is_saved)
 	CHECK_EQ(sim_eeprom[3][1] << 8 | sim_eeprom[3][2], 10170);
 }
 
+TEST(saving_a_stored_channel_again_keeps_the_list)
+{
+	static const uint16_t list[3] = { 9500, 10170, 10360 };
+	sim_eeprom_defaults();	/* 开机停在 101.70 */
+	sim_eeprom[3][0] = 3;
+	for (int i = 0; i < 3; i++) {
+		sim_eeprom[3][2 * i + 1] = list[i] >> 8;
+		sim_eeprom[3][2 * i + 2] = list[i] & 0xFF;
+	}
+	sim_boot();
+	sim_press(KEY_UP);
+	CHECK_EQ(sim_tuned_freq(), 9500);
+	sim_long_press(KEY_OK);
+	sim_press(KEY_DOWN);
+	CHECK_EQ(sim_tuned_freq(), 10170);
+	sim_press(KEY_DOWN);
+	CHECK_EQ(sim_tuned_freq(), 10360);
+}
+
 TEST(device_page_shows_measured_values)
 {
 	boot();
