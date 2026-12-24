@@ -53,9 +53,9 @@ uint8_t myround(uint16_t number)
 }
 
 
-// ĞèÒª¹¹½¨Ö÷Ò³
+// éœ€è¦æ„å»ºä¸»é¡µ
 //GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, true);
-// ĞèÒªË¢ĞÂÖ÷Ò³
+// éœ€è¦åˆ·æ–°ä¸»é¡µ
 //GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, false);
 
 void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint8_t AMfilter, int8_t RSSI, bool bias, uint8_t bat, uint8_t volume, bool stereo, bool mute, uint8_t channel, bool fsel, struct RDSData *rds, bool force)
@@ -88,21 +88,21 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		DispPic(7,77,16,16,CHANNEL);
 	}
 	
-	// Ë¢ĞÂÆµÂÊ
+	// åˆ·æ–°é¢‘ç‡
 	if(freq != vfreq || force == true)
 	{
 		len = num2str(freq, ch);
-		DispFill(1,46,40,32,0);			// Ö»ĞèÒªÇå³ıÇ°Á½Î»ºÍĞ¡Êıµã
+		DispFill(1,46,40,32,0);			// åªéœ€è¦æ¸…é™¤å‰ä¸¤ä½å’Œå°æ•°ç‚¹
 		
 		DispFill(5,51,102,16,0);
 			
 		
-		// ÓĞĞ©ÆµÂÊ²»´æÔÚµÚ4£¬5Î»
+		// æœ‰äº›é¢‘ç‡ä¸å­˜åœ¨ç¬¬4ï¼Œ5ä½
 		if(len >= 5)
 			DispPic(1,46, 20, 32, NUM32+ch[0]*80);
 		if(len >= 4)
 			DispPic(1,66, 20, 32, NUM32+ch[1]*80);
-		// ×îºó3Î»Êı×ÖÒ»¶¨´æÔÚ
+		// æœ€å3ä½æ•°å­—ä¸€å®šå­˜åœ¨
 		DispPic(1, 86, 20, 32, NUM32+ch[2]*80);
 		DispPic(1,114, 20, 32, NUM32+ch[3]*80);
 		DispPic(1,134, 20, 32, NUM32+ch[4]*80);
@@ -110,10 +110,10 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vfreq = freq;
 	}
 	
-	// Ë¢ĞÂ²½½ø
+	// åˆ·æ–°æ­¥è¿›
 	if(step != vstep || band != vband || force == true)
 	{  // 25->19
-		if(band == 3)	//FM²¨¶Î²½½øÖµÊÇÊµ¼ÊÖµµÄ1/10
+		if(band == 3)	//FMæ³¢æ®µæ­¥è¿›å€¼æ˜¯å®é™…å€¼çš„1/10
 		{
 			switch(step)
 			{
@@ -136,7 +136,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vstep = step;
 	}
 	
-	// Ë¢ĞÂ´ø¿í
+	// åˆ·æ–°å¸¦å®½
 	if(FMfilter != vFMfilter || AMfilter != vAMfilter || band != vband || force == true)
 	{
 		if(band == 3)	//FM
@@ -147,7 +147,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vAMfilter = AMfilter;
 	}
 	
-	// Ë¢ĞÂ²¨¶ÎÓëÆµÂÊµ¥Î»
+	// åˆ·æ–°æ³¢æ®µä¸é¢‘ç‡å•ä½
 	if(band != vband || force == true)
 	{
 		switch(band)
@@ -168,7 +168,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 				DispPic(2,154, 39, 24, FREQ);
 			};break;
 			case 3 :{	//FM
-				DispPic(4, 106, 8, 8, DOT32);	//FMÄ£Ê½µÄĞ¡Êıµã
+				DispPic(4, 106, 8, 8, DOT32);	//FMæ¨¡å¼çš„å°æ•°ç‚¹
 				DispPic(1,1, 33, 32, BAND+396);
 				DispPic(2,154, 39, 24, FREQ+117);
 			};break;
@@ -176,7 +176,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vband = band;
 	}
 	
-	// Ë¢ĞÂRSSI
+	// åˆ·æ–°RSSI
 	if(RSSI != vRSSI || force == true)
 	{
 		count++;
@@ -206,7 +206,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vRSSI = RSSI;
 	}
 	
-	// Ë¢ĞÂÁ¢ÌåÉùÖ¸Ê¾
+	// åˆ·æ–°ç«‹ä½“å£°æŒ‡ç¤º
 	if(stereo != vstereo || force == true)
 	{
 		if(stereo)
@@ -216,7 +216,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vstereo = stereo;
 	}
 	
-	// Ë¢ĞÂµç³ØµçÁ¿
+	// åˆ·æ–°ç”µæ± ç”µé‡
 	if(bat != vbat || force == true)
 	{
 		if(bat<=34)
@@ -230,7 +230,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vbat = bat;
 	}
 	
-	// Ë¢ĞÂÒôÁ¿
+	// åˆ·æ–°éŸ³é‡
 	if(volume != vvolume || force == true)
 	{
 		num2str(volume,ch);
@@ -239,7 +239,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vvolume = volume;
 	}
 	
-	// Ë¢ĞÂÆµµÀĞòºÅ
+	// åˆ·æ–°é¢‘é“åºå·
 	if(channel != vchannel || force == true)
 	{
 		num2str(channel,ch);
@@ -248,7 +248,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vchannel = channel;
 	}
 	
-	// Ë¢ĞÂ¾²Òô±ê¼Ç
+	// åˆ·æ–°é™éŸ³æ ‡è®°
 	if(mute != vmute || force == true)
 	{
 		if(mute)
@@ -258,7 +258,7 @@ void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint
 		vmute = mute;
 	}
 	
-	// Ë¢ĞÂÌìÏßÀ¡µç±êÖ¾
+	// åˆ·æ–°å¤©çº¿é¦ˆç”µæ ‡å¿—
 	if(bias != vbias || force == true)
 	{
 		if(bias)
@@ -327,7 +327,7 @@ void GUI_Menu(uint8_t sel, bool force)
 	DispString(sel, 2, "*", &Font8);
 }
 
-//²Ëµ¥¡°ÏÔÊ¾¡±
+//èœå•â€œæ˜¾ç¤ºâ€
 //GUI_Menu_Display(DispSel, nBL, nBLTime, nContrast, nBLBaseline, nLCDBias, nLCDFps, bLCDInv, true);
 void GUI_Menu_Display(uint8_t sel, uint8_t lumi, uint16_t BLtime, uint8_t contrast, uint16_t BLB, uint8_t bias, uint8_t fps, bool inv, bool force)
 {
@@ -390,7 +390,7 @@ void GUI_Menu_Display(uint8_t sel, uint8_t lumi, uint16_t BLtime, uint8_t contra
 	
 }
 
-//²Ëµ¥¡°ÒôÆµ¡±
+//èœå•â€œéŸ³é¢‘â€
 //GUI_Menu_Audio(AudioSel, bFMEMS, bFMCEQ, nDeemphasis, bFMST, nAudioSource, nAudioGain, bBASS, true);
 void GUI_Menu_Audio(uint8_t sel, bool mph, bool ceq, uint8_t deempahsis, uint8_t stereo, uint8_t output, int8_t gain, bool bass, bool force)
 {
@@ -457,7 +457,7 @@ void GUI_Menu_Audio(uint8_t sel, bool mph, bool ceq, uint8_t deempahsis, uint8_t
 	
 }
 
-//²Ëµ¥¡°µ÷Ğ³¡±
+//èœå•â€œè°ƒè°â€
 //GUI_Menu_Tune(sel, nATSMODE, nLowSig, bBIAS, bool force);
 void GUI_Menu_Tune(uint8_t sel, uint8_t atsmode, uint8_t threshold, uint16_t fmin, uint16_t fmax, bool bias, int8_t offset, uint8_t step, bool force)
 {
@@ -527,7 +527,7 @@ void GUI_Menu_Tune(uint8_t sel, uint8_t atsmode, uint8_t threshold, uint16_t fmi
 	
 }
 
-//²Ëµ¥¡°´æ´¢¡±
+//èœå•â€œå­˜å‚¨â€
 //
 void GUI_Menu_Memory(uint16_t sel, uint8_t band, uint8_t ch_num, uint16_t * ch_freq, bool force)
 {
@@ -604,7 +604,7 @@ void GUI_Menu_Memory(uint16_t sel, uint8_t band, uint8_t ch_num, uint16_t * ch_f
 	vsel = nsel;
 }
 
-//²Ëµ¥¡°Éè±¸¡±
+//èœå•â€œè®¾å¤‡â€
 //GUI_Menu_Device(dsp_id,dsp_hw1,dsp_hw2,dsp_sw1,dsp_sw2,mcuid,flash,sram,temperature,vref,irc40k_value,true);
 void GUI_Menu_Device(uint8_t dsp_id,uint8_t dsp_hw1,uint8_t dsp_hw2,uint8_t dsp_sw1,uint8_t dsp_sw2,uint32_t *mcuid,uint16_t flash,uint16_t sram,uint16_t temperature,uint16_t vref,uint16_t irc40k,bool force)
 {
@@ -712,7 +712,7 @@ void GUI_Menu_Device(uint8_t dsp_id,uint8_t dsp_hw1,uint8_t dsp_hw2,uint8_t dsp_
 	DispString(8,9+23*6,(const char*)ch,&Font8);
 }
 
-//²Ëµ¥¡°¸ß¼¶¡±
+//èœå•â€œé«˜çº§â€
 //
 void GUI_Menu_Advance(uint8_t sel, uint8_t amnb, uint8_t fmnb, uint8_t amsm, uint8_t fmsm, uint8_t amhc, uint8_t fmhc, uint8_t fmsc, uint8_t fmsb, bool force)
 {
@@ -755,7 +755,7 @@ void GUI_Menu_Advance(uint8_t sel, uint8_t amnb, uint8_t fmnb, uint8_t amsm, uin
 }
 
 
-//²Ëµ¥¡°APO¡±
+//èœå•â€œAPOâ€
 //
 void GUI_Menu_APO(uint16_t time, bool state, bool force)
 {
@@ -785,7 +785,7 @@ void GUI_Menu_APO(uint16_t time, bool state, bool force)
 }
 
 
-//²Ëµ¥¡°¹ØÓÚ¡±
+//èœå•â€œå…³äºâ€
 void GUI_Menu_About(uint8_t sel, bool force)
 {
 	if(force == true)
@@ -837,7 +837,7 @@ void GUI_SeekALL(uint16_t fmin, uint16_t fmax, uint16_t fnow, uint8_t number, bo
 		DispFill(8,80,50,8,0);
 	}
 	
-	if(number != vnumber)	//Õ¹Ê¾ËÑË÷µ½µÄÆµµÀÊı
+	if(number != vnumber)	//å±•ç¤ºæœç´¢åˆ°çš„é¢‘é“æ•°
 	{
 		num2str(number, ch);
 		stroffset(ch);

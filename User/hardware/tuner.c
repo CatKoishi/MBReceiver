@@ -16,13 +16,13 @@ uint8_t lastA2 = 0;
 uint8_t nowA1 = 0;
 uint8_t nowA2 = 0;
 	
-volatile int8_t lcode = 0;	//×óÐý×ª±àÂëÆ÷
-volatile int8_t rcode = 0;	//ÓÒÐý×ª±àÂëÆ÷
-volatile uint8_t Lkey = 0;	//×óÐý×ª±àÂëÆ÷°´¼ü
-volatile uint8_t Ukey = 0;	//ÉÏ°´¼ü
-volatile uint8_t Dkey = 0;	//ÏÂ°´¼ü
-volatile uint8_t Okey = 0;	//È·ÈÏ°´¼ü
-volatile uint8_t Mkey = 0;	//Ä¿Â¼°´¼ü
+volatile int8_t lcode = 0;	//å·¦æ—‹è½¬ç¼–ç å™¨
+volatile int8_t rcode = 0;	//å³æ—‹è½¬ç¼–ç å™¨
+volatile uint8_t Lkey = 0;	//å·¦æ—‹è½¬ç¼–ç å™¨æŒ‰é”®
+volatile uint8_t Ukey = 0;	//ä¸ŠæŒ‰é”®
+volatile uint8_t Dkey = 0;	//ä¸‹æŒ‰é”®
+volatile uint8_t Okey = 0;	//ç¡®è®¤æŒ‰é”®
+volatile uint8_t Mkey = 0;	//ç›®å½•æŒ‰é”®
 
 volatile uint16_t TIM1_count = 0;
 volatile uint16_t TIM2_count = 0;
@@ -42,50 +42,50 @@ uint16_t nSleepCount = 0;
 bool bAPO = false;
 
 /********************Display********************/
-// ÉèÖÃ£¨10¸öÉèÖÃ£©
-// ±³¹âÁÁ¶È 0-100%
+// è®¾ç½®ï¼ˆ10ä¸ªè®¾ç½®ï¼‰
+// èƒŒå…‰äº®åº¦ 0-100%
 uint8_t nBL = 0;
-// ±³¹â»ùÏß
+// èƒŒå…‰åŸºçº¿
 uint16_t nBLBaseline = 15;
-// ÆÁÄ»Æ«Ñ¹ 0->1/6, 1->1/7, 2->1/8, 3->1/9
+// å±å¹•ååŽ‹ 0->1/6, 1->1/7, 2->1/8, 3->1/9
 uint8_t nLCDBias = 3;
-// ÆÁÄ»É¨ÃèËÙ¶È 0->76fps, 1->95fps, 2->132fps, 3->168fps
+// å±å¹•æ‰«æé€Ÿåº¦ 0->76fps, 1->95fps, 2->132fps, 3->168fps
 uint8_t nLCDFps = 0;
-// ÆÁÄ»·´ÏÔ true->Inverse display
+// å±å¹•åæ˜¾ true->Inverse display
 bool bLCDInv = false;
-// ±³¹âÊ±¼ä 0-600/10s
+// èƒŒå…‰æ—¶é—´ 0-600/10s
 uint16_t nBLTime = 0;
 uint16_t nBLTimeCount = 0;
-// LCD¶Ô±È¶È 0x00-0xFF
+// LCDå¯¹æ¯”åº¦ 0x00-0xFF
 uint8_t nContrast = 0x7F;
 
 /********************Audio********************/
-// µÍÆµÔöÒæ false->ÎÞÔöÒæ true->µÍÆµ3dBÔöÒæ
+// ä½Žé¢‘å¢žç›Š false->æ— å¢žç›Š true->ä½Žé¢‘3dBå¢žç›Š
 bool bBASS = false;
-// FMÁ¢ÌåÉù 0->µ¥ÉùµÀ 1->Á¢ÌåÉù 2->FMSI
+// FMç«‹ä½“å£° 0->å•å£°é“ 1->ç«‹ä½“å£° 2->FMSI
 uint8_t nFMST = 1;
-// FMÆµµÀ¾ùºâÆ÷£¬FMÔöÇ¿¶à¾¶Ð§Ó¦ÒÖÖÆÆ÷
+// FMé¢‘é“å‡è¡¡å™¨ï¼ŒFMå¢žå¼ºå¤šå¾„æ•ˆåº”æŠ‘åˆ¶å™¨
 bool bFMCEQ = 1;         // FM channel equalizer, 0=off, 1=on
 bool bFMEMS = 1;         // FM enhanced multipath suppression, 0=off, 1=on
-// FMÈ¥¼ÓÖØÊ±¼ä³£Êý
+// FMåŽ»åŠ é‡æ—¶é—´å¸¸æ•°
 uint8_t nDeemphasis = 1;    // FM de-emphasis, 0=off, 1=50us(default), 2=75us
-// ÒôÆµÊä³ö 0->Radio, 1->MPX+Mono
+// éŸ³é¢‘è¾“å‡º 0->Radio, 1->MPX+Mono
 uint8_t nAudioSource = 0;
-// ÒôÆµÔöÒæ [-40dB,+24dB]
+// éŸ³é¢‘å¢žç›Š [-40dB,+24dB]
 int8_t nAudioGain = -1;
 
 /********************Tuning********************/
-// ATSËÑË÷Ä£Ê½ 0->ÂýËÙ 1->¿ìËÙ 2->ÏÈ½ø
+// ATSæœç´¢æ¨¡å¼ 0->æ…¢é€Ÿ 1->å¿«é€Ÿ 2->å…ˆè¿›
 uint8_t nATSMode = 0;
-// Ð¡ÐÅºÅãÐÖµ
+// å°ä¿¡å·é˜ˆå€¼
 uint8_t nLowSig = 25;      // Normal/reduced signal quality for seek/scan/any
-// FM ATSÆµÂÊµÍÖµ
+// FM ATSé¢‘çŽ‡ä½Žå€¼
 uint16_t nFMATSFmin = 8700;
-// FM ATSÆµÂÊµÍÖµ
+// FM ATSé¢‘çŽ‡ä½Žå€¼
 uint16_t nFMATSFmax = 10800;
-// ÌìÏßÆ«À¡ false->¹Ø true->¿ª
+// å¤©çº¿åé¦ˆ false->å…³ true->å¼€
 bool bBIAS = false;
-// ÏßÂ·ÔöÒæ [-48,+15]dB
+// çº¿è·¯å¢žç›Š [-48,+15]dB
 int8_t nLevelOffset = 0;
 
 /********************Advance********************/
@@ -105,11 +105,11 @@ bool bFlagStatus = false;
 bool bFlagStereo = false;
 bool bFlagVolume = false;
 bool bFlagRDS = false;
-//½ÓÊÕÐÅºÅÇ¿¶ÈÖ¸Ê¾¡¢³¬Éù²¨ÔëÉù¼ì²â/ÔëÉù±ÈÀý¡¢¶à¾¶/Í¬ÐÅµÀ¼ì²â¡¢½ÓÊÕÐÅÔë±È¡¢Á¢ÌåÉùÖ¸Ê¾
+//æŽ¥æ”¶ä¿¡å·å¼ºåº¦æŒ‡ç¤ºã€è¶…å£°æ³¢å™ªå£°æ£€æµ‹/å™ªå£°æ¯”ä¾‹ã€å¤šå¾„/åŒä¿¡é“æ£€æµ‹ã€æŽ¥æ”¶ä¿¡å™ªæ¯”ã€ç«‹ä½“å£°æŒ‡ç¤º
 int8_t nRSSI;     // Received signal strength, in dBuv
 uint16_t nUSN;		// FM:0-100%		AM:0-5000%
 uint8_t nWAM;			// FM:0-100%		AM:0/1
-int8_t nOffset;		// ÓëÐÅºÅÆµÂÊµÄÆµÆ«Öµ -120KHz-120KHz
+int8_t nOffset;		// ä¸Žä¿¡å·é¢‘çŽ‡çš„é¢‘åå€¼ -120KHz-120KHz
 int8_t nSNR;      // Signal noise ratio, in dB
 bool bSTIN;       // FM stereo indicator
 uint8_t nQSR;			// Quality Detector Status [0,100]ms
@@ -119,19 +119,19 @@ struct RDSBuffer sRDSBuffer;
 extern struct RDSData sRDSData;
 
 
-// ½ÓÊÕÄ£Ê½
+// æŽ¥æ”¶æ¨¡å¼
 const uint8_t nRFMode[NUM_BANDS] =
-{ RFMODE_AM, RFMODE_AM, RFMODE_AM, RFMODE_FM };  // Æµ¶ÎRFÄ£Ê½
+{ RFMODE_AM, RFMODE_AM, RFMODE_AM, RFMODE_FM };  // é¢‘æ®µRFæ¨¡å¼
 bool bSeek = false;
 
-// ÒôÁ¿
-uint8_t nVolume = 18;        // ÒôÁ¿¿ØÖÆ, 0-31
-bool bMuted = false;    // ¾²ÒôÖ¸Ê¾
+// éŸ³é‡
+uint8_t nVolume = 18;        // éŸ³é‡æŽ§åˆ¶, 0-31
+bool bMuted = false;    // é™éŸ³æŒ‡ç¤º
 
-// µ±Ç°µÄ²¨¶Î
+// å½“å‰çš„æ³¢æ®µ
 uint8_t nBandMode = BAND_FM;	//LW,MW,SW,FM
 
-//²»Í¬²¨¶ÎµÄ²½½øÖµ
+//ä¸åŒæ³¢æ®µçš„æ­¥è¿›å€¼
 uint16_t nBandStep[NUM_BANDS][NUM_STEPS] = 
 {
 	{ 1,  9 , 0  , 0    },
@@ -140,11 +140,11 @@ uint16_t nBandStep[NUM_BANDS][NUM_STEPS] =
 	{ 1, 10 , 0  , 0    }		//x10 KHz
 };
 
-//²»Í¬²¨¶ÎµÄ²½½øÖµµÄÊýÁ¿
+//ä¸åŒæ³¢æ®µçš„æ­¥è¿›å€¼çš„æ•°é‡
 const uint8_t nBandStepNum[NUM_BANDS] = 
 { 2, 3, 4, 2 };
 
-//µ±Ç°²»Í¬²¨¶ÎµÄ²½½øÐòºÅ
+//å½“å‰ä¸åŒæ³¢æ®µçš„æ­¥è¿›åºå·
 uint8_t nFreqStep[NUM_BANDS] = 
 { 0, 1, 1, 1 };
 
@@ -177,24 +177,24 @@ const int16_t nBandFMax[NUM_BANDS] =
 { 288, 1710, 27000, 10800 };
 
 uint16_t nBandFreq[NUM_BANDS] = 
-{ 144, 522, 2300, 10170 };						 // Æµ¶ÎÆµÂÊ
+{ 144, 522, 2300, 10170 };						 // é¢‘æ®µé¢‘çŽ‡
 
 
 const uint8_t nBandChMax[NUM_BANDS] =
-{ CHS_LW, CHS_MW, CHS_SW, CHS_FM };  // Æµ¶Î×î´óÌ¨Êý
+{ CHS_LW, CHS_MW, CHS_SW, CHS_FM };  // é¢‘æ®µæœ€å¤§å°æ•°
 
 uint8_t nBandCh[NUM_BANDS] = 
-{ 0, 0, 0, 0};	//µ±Ç°µÄÌ¨ºÅ
+{ 0, 0, 0, 0};	//å½“å‰çš„å°å·
 
 uint8_t nBandChNum[NUM_BANDS] = 
-{ 0, 0, 0, 0};	//¹²ÓÐ¶àÉÙÌ¨
+{ 0, 0, 0, 0};	//å…±æœ‰å¤šå°‘å°
 
 uint16_t nChannelFreq[NUM_BANDS][100] = {0};
 
 // Filters
 uint8_t nFMFilter = 0;   // Current FIR filter index for FM
 uint8_t nAMFilter = 1;   // Current FIR filter index for AM
-bool bFilterSel = false;	//ÊÇ·ñÉèÖÃ´ø¿í
+bool bFilterSel = false;	//æ˜¯å¦è®¾ç½®å¸¦å®½
 
 uint16_t M_FMFilter[] =
 { 0,56,64,72,84,97,114,133,151,168,184,200,217,236,254,287,311 };
@@ -207,13 +207,13 @@ uint8_t nvvol = 0;
 
 /****************************************************************/
 
-////ÑÓ³ÙÒ»¶ÎÊ±¼ä£¨ºÁÃë£©
+////å»¶è¿Ÿä¸€æ®µæ—¶é—´ï¼ˆæ¯«ç§’ï¼‰
 //void delay_ms_ms(uint16_t time)
 //{    
 //   uint16_t i=0;  
 //   while(time--)
 //   {
-//      i=9812;  //×Ô¼º¶¨Òå
+//      i=9812;  //è‡ªå·±å®šä¹‰
 //      while(i--) ;    
 //   }
 //}
@@ -223,7 +223,7 @@ uint8_t nvvol = 0;
 //   uint16_t i=0;  
 //   while(time--)
 //   {
-//      i=10;  //×Ô¼º¶¨Òå
+//      i=10;  //è‡ªå·±å®šä¹‰
 //      while(i--) ;    
 //   }
 //}
@@ -239,7 +239,7 @@ void flush_key(void)
 }
 
 /****************************************************************/
-//Í¬²½Êý¾Ý
+//åŒæ­¥æ•°æ®
 
 void EEPROM_Save_Setting(void)
 {
@@ -414,11 +414,11 @@ void EEPROM_Dump_Channel(void)
 
 
 /**
- * @brief  ·¢Ö¸Áî
- * @param  mdl Ä£¿é[FM:32,AM:33,AUDIO:48,APPL:64]
- * @param  cmd Ö¸Áî
- * @param  len Ö¸Áî³¤¶È
- * @param  ... Ö¸ÁîÄÚÈÝ
+ * @brief  å‘æŒ‡ä»¤
+ * @param  mdl æ¨¡å—[FM:32,AM:33,AUDIO:48,APPL:64]
+ * @param  cmd æŒ‡ä»¤
+ * @param  len æŒ‡ä»¤é•¿åº¦
+ * @param  ... æŒ‡ä»¤å†…å®¹
  */
 void Set_Cmd(uint8_t mdl, uint8_t cmd, int len, ...)
 {
@@ -440,11 +440,11 @@ void Set_Cmd(uint8_t mdl, uint8_t cmd, int len, ...)
 }
 
 /**
- * @brief  ÊÕÐÅÏ¢
- * @param  mdl Ä£¿é[FM:32,AM:33,AUDIO:48,APPL:64]
- * @param  cmd Ö¸Áî
- * @param  receive ½ÓÊÕÐÅÏ¢Êý×é
- * @param  len ÐÅÏ¢³¤¶È
+ * @brief  æ”¶ä¿¡æ¯
+ * @param  mdl æ¨¡å—[FM:32,AM:33,AUDIO:48,APPL:64]
+ * @param  cmd æŒ‡ä»¤
+ * @param  receive æŽ¥æ”¶ä¿¡æ¯æ•°ç»„
+ * @param  len ä¿¡æ¯é•¿åº¦
  */
 void Get_Cmd(uint8_t mdl, uint8_t cmd, uint16_t *receive, uint8_t len)
 {
@@ -464,13 +464,13 @@ void Get_Cmd(uint8_t mdl, uint8_t cmd, uint16_t *receive, uint8_t len)
 }
 
 /**
- * @brief  ·¢ËÍDSPÈí¼þÊý¾Ý
- * @param  data Èí¼þÊý¾ÝÖ¸Õë
+ * @brief  å‘é€DSPè½¯ä»¶æ•°æ®
+ * @param  data è½¯ä»¶æ•°æ®æŒ‡é’ˆ
  */
 void DSP_WRITE_DATA(const uint8_t* data)
 {
 	uint8_t len;
-	uint8_t *pa = (uint8_t *)data;	//Ö¸Õë¸´ÖÆ
+	uint8_t *pa = (uint8_t *)data;	//æŒ‡é’ˆå¤åˆ¶
 	for (;;)
 	{
 		len = *pa;
@@ -495,8 +495,8 @@ void DSP_WRITE_DATA(const uint8_t* data)
 
 
 /**
- * @brief  ÉèÖÃÒôÁ¿
- * @param  vol ÒôÁ¿´óÐ¡ 0~32
+ * @brief  è®¾ç½®éŸ³é‡
+ * @param  vol éŸ³é‡å¤§å° 0~32
  */
 void SetVolume(uint8_t vol)
 {
@@ -538,8 +538,8 @@ void AdjustVolume(int8_t dir)
 }
 
 /**
- * @brief  ÉèÖÃÊÕÒôFIRÂË²¨Æ÷´ø¿í,Ä¬ÈÏ²ÎÊý13¼´236kHz
- * @param  f ´ø¿í		[0-16] -> [×Ô¶¯,56,64,72,84,97,114,133,151,168,184,200,217,236,254,287,311]
+ * @brief  è®¾ç½®æ”¶éŸ³FIRæ»¤æ³¢å™¨å¸¦å®½,é»˜è®¤å‚æ•°13å³236kHz
+ * @param  f å¸¦å®½		[0-16] -> [è‡ªåŠ¨,56,64,72,84,97,114,133,151,168,184,200,217,236,254,287,311]
  *					        [0-3]  -> [3,4,6,8]
  */
 void SetFilter(int8_t f)
@@ -548,7 +548,7 @@ void SetFilter(int8_t f)
 	if (nRFMode[nBandMode] == RFMODE_FM)
 	{
 		if (nFMFilter == 0)
-			Set_Cmd(32, 10, 4, 1, 2360, 1000, 1000);	//×Ô¶¯´ø¿í
+			Set_Cmd(32, 10, 4, 1, 2360, 1000, 1000);	//è‡ªåŠ¨å¸¦å®½
 		else
 			Set_Cmd(32, 10, 4, 0, 10 * M_FMFilter[f], 1000, 1000);
 	}
@@ -587,7 +587,7 @@ void AdjustFilter(int8_t dir)
 }
 
 /**
- * @brief  ÉèÖÃFM²ÎÊý£¨ÆµµÀ¾ùºâÆ÷,ÔöÇ¿¶à¾¶Ð§Ó¦ÒÖÖÆÆ÷,È¥¼ÓÖØ£¬Á¢ÌåÉù£©
+ * @brief  è®¾ç½®FMå‚æ•°ï¼ˆé¢‘é“å‡è¡¡å™¨,å¢žå¼ºå¤šå¾„æ•ˆåº”æŠ‘åˆ¶å™¨,åŽ»åŠ é‡ï¼Œç«‹ä½“å£°ï¼‰
  */
 void SetMphSuppression(void)
 {
@@ -607,7 +607,7 @@ void SetChannelEqualizer(void)
 
 void SetDeemphasis(void)
 {
-	switch(nDeemphasis)	//È¥¼ÓÖØ
+	switch(nDeemphasis)	//åŽ»åŠ é‡
 	{
 		case 0 : Set_Cmd(32, 31, 1, 0);break;
 		case 1 : Set_Cmd(32, 31, 1, 500);break;
@@ -930,17 +930,17 @@ void SetStereo(void)
 	delay_ms(50);
 	switch(nFMST)
 	{
-		case 0 : Set_Cmd(32,66,2,2,400);break;        //Ç¿ÖÆµ¥ÉùµÀ
-		case 1 : DSP_WRITE_DATA(FMST_INIT);break;     //ÆÕÍ¨Á¢ÌåÉù
-		case 2 : DSP_WRITE_DATA(FMSI_L0_INIT);break;  //Á¢ÌåÉùÌáÉýL0
-		case 3 : DSP_WRITE_DATA(FMSI_L1_INIT);break;  //Á¢ÌåÉùÌáÉýL1
-		case 4 : DSP_WRITE_DATA(FMSI_L2_INIT);break;  //Á¢ÌåÉùÌáÉýL2
+		case 0 : Set_Cmd(32,66,2,2,400);break;        //å¼ºåˆ¶å•å£°é“
+		case 1 : DSP_WRITE_DATA(FMST_INIT);break;     //æ™®é€šç«‹ä½“å£°
+		case 2 : DSP_WRITE_DATA(FMSI_L0_INIT);break;  //ç«‹ä½“å£°æå‡L0
+		case 3 : DSP_WRITE_DATA(FMSI_L1_INIT);break;  //ç«‹ä½“å£°æå‡L1
+		case 4 : DSP_WRITE_DATA(FMSI_L2_INIT);break;  //ç«‹ä½“å£°æå‡L2
 	}
 }
 
 
 /**
- * @brief  ÉèÖÃÌìÏßÆ«À¡
+ * @brief  è®¾ç½®å¤©çº¿åé¦ˆ
  */
 void SetBias(void)
 {
@@ -958,14 +958,14 @@ void SetBias(void)
 
 
 /**
- * @brief  µ÷Æµ£¬ÓÐ¶ÌÔÝ¾²ÒôFM:32ms,AM:60ms
+ * @brief  è°ƒé¢‘ï¼Œæœ‰çŸ­æš‚é™éŸ³FM:32ms,AM:60ms
  * @param  freq FM[6500-10800] -> [65.00MHz-108.00MHz]
 				AM{ 
 					LW[144-288];
 					MW[522-1710];
 					SW[2300-27000];
 				  }KHz
- * @return 1£º´«Êä³¬Ê±£¬0£º´«ÊäÍê³É¡£
+ * @return 1ï¼šä¼ è¾“è¶…æ—¶ï¼Œ0ï¼šä¼ è¾“å®Œæˆã€‚
  */
 void TuneFreq(uint16_t freq, uint8_t mode)
 {
@@ -987,12 +987,12 @@ void AdjustFreq(int8_t dir)
 
 
 /**
- * @brief  ÊÕ¼¯RF×´Ì¬ÐÅÏ¢£¬Ð´Èëµ½ÒÔÏÂ3¸ö±äÁ¿ÖÐ
- * 		   nRSSI   : -20 - 120dBuV RFÊäÈëÐÅºÅÇ¿¶È
- * 		   bSTIN   : Á¢ÌåÉùÖ¸Ê¾ 0:µ¥ÉùµÀ 1:Á¢ÌåÉù
- * 		   nSNR    : ÐÅÔë±È dB
- * 		   nWAM    : ¶à¾¶Ð§Ó¦ %
- * 		   nOffset : ÆµÆ« kHz
+ * @brief  æ”¶é›†RFçŠ¶æ€ä¿¡æ¯ï¼Œå†™å…¥åˆ°ä»¥ä¸‹3ä¸ªå˜é‡ä¸­
+ * 		   nRSSI   : -20 - 120dBuV RFè¾“å…¥ä¿¡å·å¼ºåº¦
+ * 		   bSTIN   : ç«‹ä½“å£°æŒ‡ç¤º 0:å•å£°é“ 1:ç«‹ä½“å£°
+ * 		   nSNR    : ä¿¡å™ªæ¯” dB
+ * 		   nWAM    : å¤šå¾„æ•ˆåº” %
+ * 		   nOffset : é¢‘å kHz
  */
 void GetRFStatReg(uint8_t way)
 {
@@ -1234,11 +1234,11 @@ void SearchAllCH()
 				GUI_SeekALL(nFastATS[0][0],nFastATS[13][1],temp,nBandChNum[nBandMode],false);
 				temp = temp + nBandStepATS[nBandMode];
 				
-				if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//ÊÖ¶¯ÍË³ö»ò´æÂú
+				if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//æ‰‹åŠ¨é€€å‡ºæˆ–å­˜æ»¡
 					break;
 			}
 			
-			if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//ÊÖ¶¯ÍË³ö»ò´æÂú
+			if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//æ‰‹åŠ¨é€€å‡ºæˆ–å­˜æ»¡
 			{
 				break;
 			}
@@ -1272,7 +1272,7 @@ void SearchAllCH()
 			GUI_SeekALL(fmin,fmax,temp,nBandChNum[nBandMode],false);
 			temp = temp + nBandStepATS[nBandMode];
 			
-			if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//ÊÖ¶¯ÍË³ö»ò´æÂú
+			if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//æ‰‹åŠ¨é€€å‡ºæˆ–å­˜æ»¡
 			{
 				Mkey = 0;
 				break;
@@ -1305,7 +1305,7 @@ void GoChannel(int8_t dir)
 {
 	int8_t index = 0;
 	uint8_t flag = 0;
-	if(nBandChNum[nBandMode] != 0)	//ÓÐÌ¨¼ÇÂ¼
+	if(nBandChNum[nBandMode] != 0)	//æœ‰å°è®°å½•
 	{
 		if(dir>0)
 		{
@@ -1384,7 +1384,7 @@ bool AddChannel(void)
 			return true;	//same
 		}
 		else if(nBandFreq[nBandMode]<nChannelFreq[nBandMode][i])
-			nChannelFreq[nBandMode][i+1] = nChannelFreq[nBandMode][i];	//ºóÒÆ
+			nChannelFreq[nBandMode][i+1] = nChannelFreq[nBandMode][i];	//åŽç§»
 		else if(nBandFreq[nBandMode]>nChannelFreq[nBandMode][i])
 		{
 			nChannelFreq[nBandMode][i+1] = nBandFreq[nBandMode];
@@ -1429,10 +1429,10 @@ void SetLevelOffset()
 
 
 /**
- * @brief  ÉèÖÃÒôÆµÊäÈë
- * @param  source ÒôÔ´
-									0 -> Ä£Äâ¹ã²¥
-									1 -> ÕýÏÒ²¨·¢ÉúÆ÷
+ * @brief  è®¾ç½®éŸ³é¢‘è¾“å…¥
+ * @param  source éŸ³æº
+									0 -> æ¨¡æ‹Ÿå¹¿æ’­
+									1 -> æ­£å¼¦æ³¢å‘ç”Ÿå™¨
  */
 void SetAudioInput(uint8_t source)
 {
@@ -1445,16 +1445,16 @@ void SetAudioInput(uint8_t source)
 
 
 /**
- * @brief  ÉèÖÃÒôÆµÊä³ö
- * @param  device Êä³öÂ·¾¶Ñ¡Ôñ
-									33  -> I2SÊä³ö
-									128 -> DACÊä³ö
- * @param  source Êä³öÔ´Ñ¡Ôñ£¬Ä¬ÈÏÒôÆµ´¦ÀíÆ÷¾Í¿ÉÒÔ
-									4   -> Ä£Äâ¹ã²¥
-									32  -> I2SÊäÈë
-									224 -> ÒôÆµ´¦ÀíÆ÷£¨Ä¬ÈÏ£©
-									240 -> ²¨ÐÎ·¢ÉäÆ÷
- * @return 1£º´«Êä³¬Ê±£¬0£º´«ÊäÍê³É¡£
+ * @brief  è®¾ç½®éŸ³é¢‘è¾“å‡º
+ * @param  device è¾“å‡ºè·¯å¾„é€‰æ‹©
+									33  -> I2Sè¾“å‡º
+									128 -> DACè¾“å‡º
+ * @param  source è¾“å‡ºæºé€‰æ‹©ï¼Œé»˜è®¤éŸ³é¢‘å¤„ç†å™¨å°±å¯ä»¥
+									4   -> æ¨¡æ‹Ÿå¹¿æ’­
+									32  -> I2Sè¾“å…¥
+									224 -> éŸ³é¢‘å¤„ç†å™¨ï¼ˆé»˜è®¤ï¼‰
+									240 -> æ³¢å½¢å‘å°„å™¨
+ * @return 1ï¼šä¼ è¾“è¶…æ—¶ï¼Œ0ï¼šä¼ è¾“å®Œæˆã€‚
  */
 void SetAudioOutput(uint16_t device, uint16_t source)
 {
@@ -1472,17 +1472,17 @@ void SetAudioGain()
 }
 
 /**
- * @brief  ÉèÖÃÕýÏÒ²¨·¢ÉäÆ÷
- * @param  mode   Ä£Ê½
-									0 -> ÕýÏÒÐÅºÅ¹Ø±Õ
-									1 -> CH1Êä³öµ½×óÉùµÀ
-									2 -> CH2Êä³öµ½ÓÒÉùµÀ
-									3 -> CH1Êä³öµ½×óÉùµÀ£¬CH2Êä³öµ½ÓÒÉùµÀ
-									4 -> CH1Êä³öµ½×ó¡¢ÓÒÉùµÀ
-									5 -> CH2Êä³öµ½×ó¡¢ÓÒÉùµÀ
-									6 -> CH1+CH2Êä³öµ½×ó¡¢ÓÒÉùµÀ
- * @param  chxf   CHxÆµÂÊ	[10 - 20000]Hz
- * @param  chxa   CHxÕñ·ù	[-300 - 0]*0.1dB
+ * @brief  è®¾ç½®æ­£å¼¦æ³¢å‘å°„å™¨
+ * @param  mode   æ¨¡å¼
+									0 -> æ­£å¼¦ä¿¡å·å…³é—­
+									1 -> CH1è¾“å‡ºåˆ°å·¦å£°é“
+									2 -> CH2è¾“å‡ºåˆ°å³å£°é“
+									3 -> CH1è¾“å‡ºåˆ°å·¦å£°é“ï¼ŒCH2è¾“å‡ºåˆ°å³å£°é“
+									4 -> CH1è¾“å‡ºåˆ°å·¦ã€å³å£°é“
+									5 -> CH2è¾“å‡ºåˆ°å·¦ã€å³å£°é“
+									6 -> CH1+CH2è¾“å‡ºåˆ°å·¦ã€å³å£°é“
+ * @param  chxf   CHxé¢‘çŽ‡	[10 - 20000]Hz
+ * @param  chxa   CHxæŒ¯å¹…	[-300 - 0]*0.1dB
  */
 void SetWaveGen(uint16_t mode,uint16_t ch1f, int16_t ch1a, uint16_t ch2f, int16_t ch2a)
 {
@@ -1498,9 +1498,9 @@ void SetI2S(uint8_t mode)
 {
 	switch(mode)
 	{
-		case 0 : 	Set_Cmd(48, 22, 5, 32, 0, 32, 0, 4410);break;	//I2S¹Ø±Õ£¨Ä¬ÈÏ£©
-		case 1 : 	Set_Cmd(48, 22, 5, 32, 1, 32, 0, 4410);break;	//I2SÊäÈë
-		case 2 : 	Set_Cmd(48, 22, 5, 33, 2, 32, 256, 4410);break;	//I2SÊä³ö
+		case 0 : 	Set_Cmd(48, 22, 5, 32, 0, 32, 0, 4410);break;	//I2Så…³é—­ï¼ˆé»˜è®¤ï¼‰
+		case 1 : 	Set_Cmd(48, 22, 5, 32, 1, 32, 0, 4410);break;	//I2Sè¾“å…¥
+		case 2 : 	Set_Cmd(48, 22, 5, 33, 2, 32, 256, 4410);break;	//I2Sè¾“å‡º
 	}
 }
 
@@ -1557,8 +1557,8 @@ void GetTunerID(uint8_t *id, uint8_t *hw1, uint8_t *hw2, uint8_t *sw1, uint8_t *
 }
 
 /**
- * @brief  TEF6686µÍ¹¦ºÄÄ£Ê½
-					 ¿ÉÒÔÍ¨¹ýTuneFreq()ÍË³ö
+ * @brief  TEF6686ä½ŽåŠŸè€—æ¨¡å¼
+					 å¯ä»¥é€šè¿‡TuneFreq()é€€å‡º
  */
 void TunerSleep(void)
 {
@@ -1567,7 +1567,7 @@ void TunerSleep(void)
 
 
 /**
- * @brief  TEF6686³õÊ¼»¯
+ * @brief  TEF6686åˆå§‹åŒ–
  */
 void TunerInit(void)
 {
@@ -1811,42 +1811,42 @@ void MenuDisplay()
 		{
 			switch(DispSel)
 			{
-				case 1 :{	// ÁÁ¶È
+				case 1 :{	// äº®åº¦
 					if((nBL == 0 && lcode == -1) || (nBL >= 100 && lcode == 1))
 						break;
 					nBL = nBL + lcode;
 					DispBacklight(nBL);
 				};break;
-				case 2 :{	// Ö±Á÷Æ«ÒÆ
+				case 2 :{	// ç›´æµåç§»
 					if((nBLBaseline == 0 && lcode == -1) || (nBLBaseline >= 999 && lcode == 1))
 						break;
 					nBLBaseline = nBLBaseline + lcode;
 					DispBacklight(nBL);
 				};break;
-				case 3 :{	// ±³¹âÊ±¼ä
+				case 3 :{	// èƒŒå…‰æ—¶é—´
 					if((nBLTime == 0 && lcode == -1) || (nBLTime == 600 && lcode == 1))
 						break;
 					nBLTime = nBLTime + lcode * 50;
 				};break;
-				case 4 :{	// ¶Ô±È¶È
+				case 4 :{	// å¯¹æ¯”åº¦
 					if((nContrast <= 4 && lcode == -1) || (nContrast >= 223 && lcode == 1))
 						break;
 					nContrast = nContrast + lcode;
 					DispContrast(nContrast);
 				};break;
-				case 5 :{	// Æ«Ñ¹±È
+				case 5 :{	// ååŽ‹æ¯”
 					if((nLCDBias == 0 && lcode == -1) || (nLCDBias ==3 && lcode == 1))
 						break;
 					nLCDBias = nLCDBias + lcode;
 					DispBias(nLCDBias);
 				};break;
-				case 6 :{	// É¨ÃèËÙÂÊ
+				case 6 :{	// æ‰«æé€ŸçŽ‡
 					if((nLCDFps == 0 && lcode == -1) || (nLCDFps ==3 && lcode == 1))
 						break;
 					nLCDFps = nLCDFps + lcode;
 					DispFrame(nLCDFps);
 				};break;
-				case 7 :{	// ·´×ªÏÔÊ¾
+				case 7 :{	// åè½¬æ˜¾ç¤º
 					bLCDInv = !bLCDInv;
 					DispInverse(bLCDInv);
 				};break;
@@ -1905,21 +1905,21 @@ void MenuAudio()
 		{
 			switch(AudioSel)
 			{
-				case 1:{	// FMÔöÇ¿
+				case 1:{	// FMå¢žå¼º
 					bFMEMS = !bFMEMS;
 					SetMphSuppression();
 				};break;
-				case 2:{	// FMÔöÇ¿
+				case 2:{	// FMå¢žå¼º
 					bFMCEQ = !bFMCEQ;
 					SetChannelEqualizer();
 				};break;
-				case 3:{	// FMÈ¥¼ÓÖØ
+				case 3:{	// FMåŽ»åŠ é‡
 					if((nDeemphasis == 0 && lcode == -1) || (nDeemphasis == 2 && lcode == 1))
 						break;
 					nDeemphasis = nDeemphasis + lcode;
 					SetDeemphasis();
 				};break;
-				case 4:{	// FMÁ¢ÌåÉù
+				case 4:{	// FMç«‹ä½“å£°
 					if((nFMST == 0 && lcode == -1) || (nFMST == 4 && lcode == 1))
 						break;
 					nFMST = nFMST + lcode;
@@ -2401,15 +2401,15 @@ void Tuner(void)
 	
 	while(1)
 	{
-		// ×óÐý×ª±àÂëÆ÷
+		// å·¦æ—‹è½¬ç¼–ç å™¨
 		if(lcode != 0)
 		{
-			if(bFilterSel == true)	// µ÷Õû´ø¿í
+			if(bFilterSel == true)	// è°ƒæ•´å¸¦å®½
 			{
 				AdjustFilter(lcode);
 				lcode = 0;
 			}
-			else	// µ÷ÕûÆµÂÊ
+			else	// è°ƒæ•´é¢‘çŽ‡
 			{
 				AdjustFreq(lcode);
 				RDS_Init();
@@ -2417,16 +2417,16 @@ void Tuner(void)
 			}
 		}
 		
-		// ×óÐý×ª±àÂëÆ÷°´¼ü
+		// å·¦æ—‹è½¬ç¼–ç å™¨æŒ‰é”®
 		if(Lkey != 0)	
 		{
-			if(Lkey == 1)	// ²½½øÇÐ»»
+			if(Lkey == 1)	// æ­¥è¿›åˆ‡æ¢
 			{
 				nFreqStep[nBandMode]++;
 				if(nFreqStep[nBandMode] == nBandStepNum[nBandMode])
 					nFreqStep[nBandMode] = 0;		
 			}
-			else	// ²¨¶ÎÇÐ»»
+			else	// æ³¢æ®µåˆ‡æ¢
 			{
 				nBandMode++;
 				if(nBandMode == 4)
@@ -2439,39 +2439,39 @@ void Tuner(void)
 		
 		if(Ukey != 0)
 		{
-			if(Ukey == 1)	//ÉÏÒ»ÆµµÀ
+			if(Ukey == 1)	//ä¸Šä¸€é¢‘é“
 				GoChannel(-1);
-			else					//ÏòÉÏËÑÌ¨
+			else					//å‘ä¸Šæœå°
 				SearchCH(-1);
 			RDS_Init();
 			Ukey = 0;
 		}
 		if(Dkey != 0)
 		{
-			if(Dkey == 1)	//ÏÂÒ»ÆµµÀ
+			if(Dkey == 1)	//ä¸‹ä¸€é¢‘é“
 				GoChannel(1);
-			else					//ÏòÏÂËÑÌ¨
+			else					//å‘ä¸‹æœå°
 				SearchCH(1);
 			RDS_Init();
 			Dkey = 0;
 		}
 		
-		// OK/SAVE¼ü
+		// OK/SAVEé”®
 		if(Okey != 0)
 		{
-			if(Okey == 1)	//´ø¿íÑ¡Ôñ
+			if(Okey == 1)	//å¸¦å®½é€‰æ‹©
 			{
 				if(bFilterSel)
 					bFilterSel = false;
 				else
 					bFilterSel = true;
 			}
-			else	//´æÌ¨
+			else	//å­˜å°
 				AddChannel();
 			Okey = 0;
 		}
 		
-		// MENU¼ü
+		// MENUé”®
 		if(Mkey != 0)
 		{
 			Mkey = 0;
@@ -2559,17 +2559,17 @@ void EXTI_Callback(uint8_t exti_line)
 
 
 /*
- *³ÌÐòÖÐÇëÅÐ¶ÏXkey
- *Xkey  	0 -> ËÉ¿ª
- *				1 -> ¶Ì°´
- *				2 -> ³¤°´
+ *ç¨‹åºä¸­è¯·åˆ¤æ–­Xkey
+ *Xkey  	0 -> æ¾å¼€
+ *				1 -> çŸ­æŒ‰
+ *				2 -> é•¿æŒ‰
  *
- *Xstate  0 -> ËÉ¿ª
- *				1 -> È·ÈÏ
- *				2 -> ³¤°´
+ *Xstate  0 -> æ¾å¼€
+ *				1 -> ç¡®è®¤
+ *				2 -> é•¿æŒ‰
  *
- *Xcount	2-100 -> ¶Ì°´
- *				100-? -> ³¤°´
+ *Xcount	2-100 -> çŸ­æŒ‰
+ *				100-? -> é•¿æŒ‰
  */
 
 
@@ -2638,7 +2638,7 @@ void TIM_Callback(uint8_t tim)
 			timer_KEY = 10;
 			switch(Lstate)
 			{
-				case 0 :{	//ËÉ¿ª
+				case 0 :{	//æ¾å¼€
 					if(Lcount>=2)
 					{
 						Lcount = 0;
@@ -2648,7 +2648,7 @@ void TIM_Callback(uint8_t tim)
 						Lstate = 1;
 				};break;
 				
-				case 1 :{	//È·ÈÏ
+				case 1 :{	//ç¡®è®¤
 					nBLTimeCount = nBLTime;
 					if(gpio_input_bit_get(GPIOB,GPIO_PIN_6) == RESET)
 						Lcount++;
@@ -2663,7 +2663,7 @@ void TIM_Callback(uint8_t tim)
 					}
 				};break;
 				
-				case 2 :{	//³¤°´
+				case 2 :{	//é•¿æŒ‰
 					if(gpio_input_bit_get(GPIOB,GPIO_PIN_6) == SET)
 						Lstate = 0;
 				};break;
@@ -2675,7 +2675,7 @@ void TIM_Callback(uint8_t tim)
 			
 			switch(Ustate)
 			{
-				case 0 :{	//ËÉ¿ª
+				case 0 :{	//æ¾å¼€
 					if(Ucount>=2)
 					{
 						Ucount = 0;
@@ -2685,7 +2685,7 @@ void TIM_Callback(uint8_t tim)
 						Ustate = 1;
 				};break;
 				
-				case 1 :{	//È·ÈÏ
+				case 1 :{	//ç¡®è®¤
 					nBLTimeCount = nBLTime;
 					if(gpio_input_bit_get(GPIOB,GPIO_PIN_3) == RESET)
 						Ucount++;
@@ -2700,7 +2700,7 @@ void TIM_Callback(uint8_t tim)
 					}
 				};break;
 				
-				case 2 :{	//³¤°´
+				case 2 :{	//é•¿æŒ‰
 					if(gpio_input_bit_get(GPIOB,GPIO_PIN_3) == SET)
 						Ustate = 0;
 				};break;
@@ -2712,7 +2712,7 @@ void TIM_Callback(uint8_t tim)
 			
 			switch(Dstate)
 			{
-				case 0 :{	//ËÉ¿ª
+				case 0 :{	//æ¾å¼€
 					if(Dcount>=2)
 					{
 						Dcount = 0;
@@ -2722,7 +2722,7 @@ void TIM_Callback(uint8_t tim)
 						Dstate = 1;
 				};break;
 				
-				case 1 :{	//È·ÈÏ
+				case 1 :{	//ç¡®è®¤
 					nBLTimeCount = nBLTime;
 					if(gpio_input_bit_get(GPIOD,GPIO_PIN_2) == RESET)
 						Dcount++;
@@ -2737,7 +2737,7 @@ void TIM_Callback(uint8_t tim)
 					}
 				};break;
 				
-				case 2 :{	//³¤°´
+				case 2 :{	//é•¿æŒ‰
 					if(gpio_input_bit_get(GPIOD,GPIO_PIN_2) == SET)
 						Dstate = 0;
 				};break;
@@ -2748,7 +2748,7 @@ void TIM_Callback(uint8_t tim)
 			
 			switch(Ostate)
 			{
-				case 0 :{	//ËÉ¿ª
+				case 0 :{	//æ¾å¼€
 					if(Ocount>=2)
 					{
 						Ocount = 0;
@@ -2758,7 +2758,7 @@ void TIM_Callback(uint8_t tim)
 						Ostate = 1;
 				};break;
 				
-				case 1 :{	//È·ÈÏ
+				case 1 :{	//ç¡®è®¤
 					nBLTimeCount = nBLTime;
 					if(gpio_input_bit_get(GPIOC,GPIO_PIN_12) == RESET)
 						Ocount++;
@@ -2773,7 +2773,7 @@ void TIM_Callback(uint8_t tim)
 					}
 				};break;
 				
-				case 2 :{	//³¤°´
+				case 2 :{	//é•¿æŒ‰
 					if(gpio_input_bit_get(GPIOC,GPIO_PIN_12) == SET)
 						Ostate = 0;
 				};break;

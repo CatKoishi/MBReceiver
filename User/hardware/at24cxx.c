@@ -49,15 +49,15 @@ uint16_t eeprom_address;
 
 /**************************************************************************************/
 
-//�ӳ�һ��ʱ�䣨���룩
+//延迟一段时间（毫秒）
 void delay_page(void)
 {    
   uint16_t i=0;  
-	i=50000;  //�Լ�����
+	i=50000;  //自己定义
 	while(i--) ;    
 }
 
-//1����1/4������
+//1即是1/4个周期
 static void EEP_Delay(uint8_t i)
 {
 	uint8_t cnt = 3;
@@ -101,7 +101,7 @@ bool EEP_IIC_WriteByte(uint8_t Data)
 	
 	for (uint8_t m = 0x80; m != 0; m >>= 1)
 	{
-		// ѭ��������ʱ��SCL�ض���LOW����ȥ��ʱ��Ҳ��
+		// 循环进来的时候SCL必定是LOW，出去的时候也是
 		EEP_Delay(1);
 		(m & Data) ? EEP_SDA(1) : EEP_SDA(0);
 		EEP_Delay(1);
@@ -110,7 +110,7 @@ bool EEP_IIC_WriteByte(uint8_t Data)
 		EEP_SCL(0);
 	}
 	EEP_Delay(1);
-	EEP_SDA(1);// �ͷ����ߣ�Ϊ�˽���ACK
+	EEP_SDA(1);// 释放总线，为了接收ACK
 	EEP_Delay(1);
 	EEP_SCL(1);
 	EEP_Delay(1);
@@ -124,15 +124,15 @@ bool EEP_IIC_WriteByte(uint8_t Data)
 uint8_t EEP_IIC_ReadByte(bool last)
 {
 	uint8_t b = 0;
-	EEP_SDA(1);// �ͷ����ߣ���������
+	EEP_SDA(1);// 释放总线，接收数据
 	for (uint8_t count = 0; count < 8; count++)
 	{
-		// ѭ��������ʱ��SCL�ض���LOW����ȥ��ʱ��Ҳ��
+		// 循环进来的时候SCL必定是LOW，出去的时候也是
 		b <<= 1;
 		EEP_Delay(2);
 		EEP_SCL(1);
 		EEP_Delay(1);
-		while (!READ_EEP_SCL); // Ӧ��I2C Clock Stretching
+		while (!READ_EEP_SCL); // 应对I2C Clock Stretching
 		if (READ_EEP_SDA) b |= 0x01;
 		EEP_Delay(1);
 		EEP_SCL(0);

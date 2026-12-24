@@ -3,8 +3,8 @@
 
 #include "gd32f10x.h"
 
-//=========¡¾ÅäÖÃI2C×ÜÏßµÄÐÅºÅ¶ÁÐ´¡¿========
-/* ÉèÖÃSCLºÍSDAÊä³ö£¬¶ÁÈ¡µçÆ½ */
+//=========ã€é…ç½®I2Cæ€»çº¿çš„ä¿¡å·è¯»å†™ã€‘========
+/* è®¾ç½®SCLå’ŒSDAè¾“å‡ºï¼Œè¯»å–ç”µå¹³ */
 #define EEP_SCL(n) ( n ? (GPIO_BOP(GPIOB) = GPIO_PIN_8) : (GPIO_BC(GPIOB) = GPIO_PIN_8))
 #define EEP_SDA(n) ( n ? (GPIO_BOP(GPIOB) = GPIO_PIN_9) : (GPIO_BC(GPIOB) = GPIO_PIN_9))
 #define READ_EEP_SCL	gpio_input_bit_get(GPIOB,GPIO_PIN_8)

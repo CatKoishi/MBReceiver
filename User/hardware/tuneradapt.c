@@ -249,7 +249,7 @@ uint16_t rtc_calibration(void)
 
 /**************************************************************************************/
 
-//1¼´ÊÇ1/4¸öÖÜÆÚ
+//1å³æ˜¯1/4ä¸ªå‘¨æœŸ
 static void IIC_Delay(uint8_t i)
 {
 	uint8_t cnt = 3;
@@ -293,7 +293,7 @@ bool IIC_WriteByte(uint8_t Data)
 	
 	for (uint8_t m = 0x80; m != 0; m >>= 1)
 	{
-		// Ñ­»·½øÀ´µÄÊ±ºòSCL±Ø¶¨ÊÇLOW£¬³öÈ¥µÄÊ±ºòÒ²ÊÇ
+		// å¾ªç¯è¿›æ¥çš„æ—¶å€™SCLå¿…å®šæ˜¯LOWï¼Œå‡ºå»çš„æ—¶å€™ä¹Ÿæ˜¯
 		IIC_Delay(1);
 		(m & Data) ? IIC_SDA(1) : IIC_SDA(0);
 		IIC_Delay(1);
@@ -302,7 +302,7 @@ bool IIC_WriteByte(uint8_t Data)
 		IIC_SCL(0);
 	}
 	IIC_Delay(1);
-	IIC_SDA(1);// ÊÍ·Å×ÜÏß£¬ÎªÁË½ÓÊÕACK
+	IIC_SDA(1);// é‡Šæ”¾æ€»çº¿ï¼Œä¸ºäº†æ¥æ”¶ACK
 	IIC_Delay(1);
 	uint8_t rtn = READ_SDA;
 	IIC_SCL(1);
@@ -315,15 +315,15 @@ bool IIC_WriteByte(uint8_t Data)
 uint8_t IIC_ReadByte(bool last)
 {
 	uint8_t b = 0;
-	IIC_SDA(1);// ÊÍ·Å×ÜÏß£¬½ÓÊÕÊı¾İ
+	IIC_SDA(1);// é‡Šæ”¾æ€»çº¿ï¼Œæ¥æ”¶æ•°æ®
 	for (uint8_t count = 0; count < 8; count++)
 	{
-		// Ñ­»·½øÀ´µÄÊ±ºòSCL±Ø¶¨ÊÇLOW£¬³öÈ¥µÄÊ±ºòÒ²ÊÇ
+		// å¾ªç¯è¿›æ¥çš„æ—¶å€™SCLå¿…å®šæ˜¯LOWï¼Œå‡ºå»çš„æ—¶å€™ä¹Ÿæ˜¯
 		b <<= 1;
 		IIC_Delay(2);
 		IIC_SCL(1);
 		IIC_Delay(1);
-		while (!READ_SCL); // Ó¦¶ÔI2C Clock Stretching
+		while (!READ_SCL); // åº”å¯¹I2C Clock Stretching
 		if (READ_SDA) b |= 0x01;
 		IIC_Delay(1);
 		IIC_SCL(0);
@@ -380,7 +380,7 @@ void EEPROM_WriteCH(uint8_t band,uint16_t len,uint16_t * data)
 	uint16_t tempdata = 0;
 	uint16_t i =0;
 	
-	temp[0] = len;	//µÚÒ»¸öÎªÌ¨Êı
+	temp[0] = len;	//ç¬¬ä¸€ä¸ªä¸ºå°æ•°
 	for (i = 0; i < len; i++)
 	{
 		tempdata = data[i];

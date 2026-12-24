@@ -24,20 +24,20 @@ void GUI_Startup(void);
 void GUI_SeekALL(uint16_t fmin, uint16_t fmax, uint16_t fnow, uint8_t number, bool force);
 void GUI_SeekDIR(int8_t dir);
 void GUI_WaveGen(uint8_t wsel, uint8_t asel, uint8_t multi, uint16_t mode,uint16_t ch1f, int16_t ch1a, uint16_t ch2f, int16_t ch2a, bool force);
-// ĞèÒª¹¹½¨Ö÷Ò³
+// éœ€è¦æ„å»ºä¸»é¡µ
 //GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, true);
-// ĞèÒªË¢ĞÂÖ÷Ò³
+// éœ€è¦åˆ·æ–°ä¸»é¡µ
 //GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, false);
 
-//Ö÷²Ëµ¥
+//ä¸»èœå•
 //GUI_Menu(sel, bool force);
-//²Ëµ¥¡°ÏÔÊ¾¡±
+//èœå•â€œæ˜¾ç¤ºâ€
 //GUI_Menu_Display(sel, nBL, nBLTime, nContrast, bool force);
-//²Ëµ¥¡°ÒôÆµ¡±
+//èœå•â€œéŸ³é¢‘â€
 //GUI_Menu_Audio(sel, bFMENH, nDeemphasis, bFMST, bBASS, bool force);
-//²Ëµ¥¡°µ÷Ğ³¡±
+//èœå•â€œè°ƒè°â€
 //GUI_Menu_Tune(sel, bATSMODE, nLowSig, bBIAS, bool force);
-//²Ëµ¥¡°¹ØÓÚ¡±
+//èœå•â€œå…³äºâ€
 //GUI_Menu_About(sel, bool force);
 
 

@@ -29,7 +29,7 @@ void SYS_Init(void)
 void GPIO_Init(void)
 {
 	/******************************GPIO INPUT***********************************/
-	gpio_pin_remap_config(GPIO_SWJ_SWDPENABLE_REMAP, ENABLE);//ÏÂÔØ¿ÚNJTRSTÒý½Åµ±×öÆÕÍ¨I/O¿Ú
+	gpio_pin_remap_config(GPIO_SWJ_SWDPENABLE_REMAP, ENABLE);//ä¸‹è½½å£NJTRSTå¼•è„šå½“åšæ™®é€šI/Oå£
 	
 	//UP,MENU,B1,S1,A1 -> PB3,4,5,6,7
 	gpio_init(GPIOB, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_2MHZ, GPIO_PIN_3 | GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7);
