@@ -1371,6 +1371,7 @@ bool AddChannel(void)
 		nChannelFreq[nBandMode][0] = nBandFreq[nBandMode];
 		nBandChNum[nBandMode]++;
 		nBandCh[nBandMode] = 0;
+		EEPROM_Save_Channel();
 		return true;
 	}
 	

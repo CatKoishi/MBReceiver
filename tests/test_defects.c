@@ -81,3 +81,11 @@ TEST(autosave_keeps_volume_changed_with_frequency)
 	CHECK_EQ(sim_eeprom[0][71] << 8 | sim_eeprom[0][72], 10180);
 	CHECK_EQ(sim_eeprom[0][73], 20);
 }
+
+TEST(first_channel_is_saved)
+{
+	boot();
+	sim_long_press(KEY_OK);
+	CHECK_EQ(sim_eeprom[3][0], 1);
+	CHECK_EQ(sim_eeprom[3][1] << 8 | sim_eeprom[3][2], 10170);
+}
