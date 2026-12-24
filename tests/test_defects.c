@@ -100,3 +100,35 @@ TEST(device_page_shows_measured_values)
 	CHECK(sim_screen_has("HW1.02"));
 	CHECK(sim_screen_has("SW2.24"));
 }
+
+static void pick_narrow_filter(void)
+{
+	sim_press(KEY_OK);
+	sim_turn_left_knob(3);
+	sim_press(KEY_OK);
+	CHECK_EQ(sim_tuner_param(32, 10, 1), 720);
+}
+
+TEST(aborted_seek_restores_filter)
+{
+	boot();
+	pick_narrow_filter();
+	sim_knob_at(1400, 1);
+	sim_long_press(KEY_DOWN);
+	sim_run(500);
+	CHECK(sim_tuned_freq() > 10170 && sim_tuned_freq() < 10800); /* 停在中止处 */
+	CHECK_EQ(sim_tuner_param(32, 10, 1), 720);
+}
+
+TEST(seek_hitting_band_edge_restores_filter)
+{
+	sim_eeprom_defaults();
+	sim_eeprom[0][71] = 10700 >> 8;
+	sim_eeprom[0][72] = 10700 & 0xFF;
+	sim_boot(); /* 没有任何电台 */
+	pick_narrow_filter();
+	sim_long_press(KEY_DOWN);
+	sim_run(200);
+	CHECK_EQ(sim_tuned_freq(), 10700);
+	CHECK_EQ(sim_tuner_param(32, 10, 1), 720);
+}

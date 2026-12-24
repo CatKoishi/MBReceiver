@@ -1155,22 +1155,12 @@ void SearchCH(int8_t dir)
 		{
 			lcode = 0;
 			nBandFreq[nBandMode] = temp;
-			TuneFreq(nBandFreq[nBandMode], Preset);
-			GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, &sRDSData, true);
-			bMuted = false;
-			SetVolume(nVolume);
-			bSeek = false;
-			return;
+			break;
 		}
 		temp = temp + (dir * nBandStepATS[nBandMode]);
 		if(temp>nBandFMax[nBandMode] || temp<nBandFMin[nBandMode])
 		{
-			TuneFreq(nBandFreq[nBandMode], Preset);
-			GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, &sRDSData, true);
-			bMuted = false;
-			SetVolume(nVolume);
-			bSeek = false;
-			return;
+			break;
 		}
 		if(nATSMode == 2 && nBandMode == BAND_FM)
 		{
@@ -1180,9 +1170,11 @@ void SearchCH(int8_t dir)
 		else
 			TuneFreq(temp, Search);
 		CHQ = IsSigOK();
+		if(CHQ)
+			nBandFreq[nBandMode] = temp;
 	}
 	
-	nBandFreq[nBandMode] = temp;
+	//搜到电台、中止或到达波段边缘都从这里退出
 	TuneFreq(nBandFreq[nBandMode], Preset);
 	GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, &sRDSData, true);
 	
