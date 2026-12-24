@@ -51,3 +51,14 @@ TEST(timer2_irq_clears_its_own_flag)
 	sim_run(1000);
 	CHECK_EQ(sim_stuck_irqs(), 0);
 }
+
+TEST(volume_32_sets_gain_bit)
+{
+	boot();
+	sim_turn_right_knob(13);
+	CHECK_EQ(sim_volume_reg(), 0x80 | 31);
+	sim_turn_right_knob(1);
+	CHECK_EQ(sim_volume_reg(), 0x80 | 0x20 | 31);
+	sim_turn_right_knob(3);
+	CHECK_EQ(sim_volume_reg(), 0x80 | 0x20 | 31);
+}

@@ -511,7 +511,7 @@ void SetVolume(uint8_t vol)
 	{
 		if(vol>31)
 		{
-			data |= 20;  // Set Maximum Gain Bit(Bit5)
+			data |= 0x20;  // Set Maximum Gain Bit(Bit5)
 			data |= vol-1;
 		}
 		else
