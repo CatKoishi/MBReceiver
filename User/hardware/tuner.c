@@ -1266,7 +1266,6 @@ void SearchAllCH()
 			
 			if(Mkey != 0 || nBandChNum[nBandMode] == nBandChMax[nBandMode])	//手动退出或存满
 			{
-				Mkey = 0;
 				break;
 			}
 		}

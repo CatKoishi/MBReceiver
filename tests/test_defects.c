@@ -145,3 +145,17 @@ TEST(full_scan_includes_upper_limit)
 	CHECK_EQ(sim_tune_count(10800), 1);
 	CHECK_EQ(sim_eeprom[3][0], 4);
 }
+
+TEST(stopped_scan_shows_stop)
+{
+	boot();
+	open_menu(3);
+	for (int i = 0; i < 7; i++)
+		sim_press(KEY_DOWN);
+	sim_key_at(2000, KEY_MENU, true);
+	sim_key_at(2050, KEY_MENU, false);
+	sim_press(KEY_OK);
+	sim_run(50);
+	CHECK(sim_screen_has("STOP"));
+	CHECK_EQ(sim_eeprom[3][0], 1); /* 停止前已搜到 88.00 */
+}
