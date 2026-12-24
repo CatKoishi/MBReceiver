@@ -295,3 +295,41 @@ TEST(baseline_toggle_takes_effect_at_once)
 	CHECK(sim_screen_has("540"));
 	CHECK_EQ(sim_backlight() - before, 540 - 15);
 }
+
+/* 以下几项用来保证与原项目的行为一致，不是缺陷修复 */
+TEST(af_seek_without_result_cancels_mute)
+{
+	sim_eeprom_defaults();
+	sim_eeprom[0][17] = 2; /* AF 模式 */
+	sim_boot();
+	sim_press(KEY_MUTE);
+	CHECK_EQ(sim_volume_reg(), 0x80);
+	sim_knob_at(1500, 1); /* 中止搜台 */
+	sim_long_press(KEY_DOWN);
+	sim_run(1000);
+	CHECK_EQ(sim_volume_reg(), 0x80 | 18);
+}
+
+TEST(knob_is_ignored_while_stereo_mode_changes)
+{
+	boot();
+	open_menu(2);
+	for (int i = 0; i < 3; i++)
+		sim_press(KEY_DOWN);
+	sim_knob_at(1, 1);
+	sim_knob_at(20, 1);
+	sim_run(200);
+	CHECK(sim_screen_has("STL0"));
+}
+
+TEST(ok_key_is_ignored_while_saving_channels)
+{
+	boot();
+	sim_key_at(1, KEY_OK, true);
+	sim_key_at(1012, KEY_OK, false);
+	sim_key_at(1022, KEY_OK, true);
+	sim_key_at(1062, KEY_OK, false);
+	sim_run(1400);
+	sim_turn_left_knob(1); /* 仍然是调频率，而不是调带宽 */
+	CHECK_EQ(sim_tuned_freq(), 10180);
+}

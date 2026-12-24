@@ -67,6 +67,7 @@ void Page_Memory(void)
 		if(Input_TakeKey(KEY_O) == KEY_LONG)	//删除
 		{
 			Channels_Delete(gRadio.band, sel);
+			Input_TakeKey(KEY_O);	//丢弃写EEPROM期间的按键
 			if(list->num == 0)
 			{
 				Radio_Retune();

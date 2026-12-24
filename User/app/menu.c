@@ -306,6 +306,7 @@ static void RunPage(const MenuPage *page)
 		if(dir != 0)
 		{
 			Adjust(page, row, dir);
+			Input_TakeTune();	//丢弃设置生效期间的转动
 			DrawPage(page, row, false);
 		}
 		

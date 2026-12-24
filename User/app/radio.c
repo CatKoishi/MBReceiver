@@ -275,7 +275,7 @@ static void GoChannel(int8_t dir)
 	Radio_Tune(Radio_IsAM() ? Preset : Jump, *CurrentFreq());
 }
 
-//短按切换存台，长按搜台。搜台期间的重复按键不再响应
+//短按切换存台，长按搜台
 static void HandleChannelKey(Key key, int8_t dir)
 {
 	uint8_t press = Input_PeekKey(key);
@@ -301,21 +301,28 @@ static void HandleInput(void)
 			AdjustFreq(dir);
 			RDS_Init();
 		}
+		Input_TakeTune();	//处理期间的操作不再响应，下同
 	}
 	
-	switch(Input_TakeKey(KEY_L))
+	if(Input_PeekKey(KEY_L) != 0)
 	{
-		case KEY_SHORT:NextStep();break;	// 步进切换
-		case KEY_LONG :NextBand();break;	// 波段切换
+		if(Input_PeekKey(KEY_L) == KEY_SHORT)	// 步进切换
+			NextStep();
+		else					// 波段切换
+			NextBand();
+		Input_TakeKey(KEY_L);
 	}
 	
 	HandleChannelKey(KEY_U, -1);
 	HandleChannelKey(KEY_D, 1);
 	
-	switch(Input_TakeKey(KEY_O))
+	if(Input_PeekKey(KEY_O) != 0)
 	{
-		case KEY_SHORT:gRadio.filterSelected = !gRadio.filterSelected;break;	// 带宽选择
-		case KEY_LONG :Channels_Add(gRadio.band, *CurrentFreq());break;		// 存台
+		if(Input_PeekKey(KEY_O) == KEY_SHORT)	// 带宽选择
+			gRadio.filterSelected = !gRadio.filterSelected;
+		else					// 存台
+			Channels_Add(gRadio.band, *CurrentFreq());
+		Input_TakeKey(KEY_O);
 	}
 	
 	if(Input_TakeKey(KEY_M) != 0)

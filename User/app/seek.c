@@ -139,6 +139,7 @@ void Seek_Next(int8_t dir)
 	uint16_t *current = &gRadio.freq[gRadio.band];
 	uint16_t freq = *current;
 	bool afMode = gSettings.seekMode == SEEK_AF && gRadio.band == BAND_FM;	//不中断当前台的声音
+	bool found = false;
 	
 	Radio_PauseStatus(true);
 	if(!afMode)
@@ -168,6 +169,7 @@ void Seek_Next(int8_t dir)
 		if(StationFound())
 		{
 			*current = freq;
+			found = true;
 			break;
 		}
 	}
@@ -176,8 +178,9 @@ void Seek_Next(int8_t dir)
 	Radio_Retune();
 	Radio_ShowMain(true);
 	if(!afMode)
-	{
 		Radio_ApplyFilter();
+	if(!afMode || !found)	//AF模式搜到台时保持原来的静音状态
+	{
 		Input_TakeMute();	//搜台期间按下的静音键无效
 		Radio_SetMute(false);
 	}
