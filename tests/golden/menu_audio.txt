@@ -1,0 +1,317 @@
+## boot
+screen DB7F889D backlight 515
+VOL 80
+RAW x261 12EB091F
+CMD 64 4: 140 -24576 0
+CMD 64 5: 1
+CMD 32 23: 1 1000
+CMD 32 24: 210 210 250
+CMD 32 40: 120 500 10 20
+CMD 32 50: 200 2000 10 80
+CMD 32 53: 3 150 200
+CMD 32 54: 3 120 160
+CMD 32 55: 1 2400
+CMD 32 57: 1 100
+CMD 32 62: 3 460 240
+CMD 32 60: 200 4000 20 80
+CMD 32 63: 3 120 160
+CMD 32 64: 3 100 150
+CMD 32 73: 3 80 160
+CMD 32 74: 3 80 160
+CMD 32 75: 1 4000
+CMD 32 76: 1 7000
+CMD 33 14: 1 2 1200 3
+CMD 33 23: 1 1200
+CMD 33 24: 1 1200
+CMD 33 38: 0 -10 -20 -30 -40 -50 -60
+CMD 33 40: 500 4000 100 500
+CMD 33 41: 1 210 120 260
+CMD 33 42: 1 340 300
+CMD 33 45: 1 300
+CMD 33 50: 500 4000 100 500
+CMD 33 52: 2 470 200
+CMD 33 55: 1 1500
+CMD 33 56: 1 3000
+CMD 33 57: 1 300
+CMD 33 58: 1 30
+CMD 48 11: 1
+RTC PSC 39999
+CMD 32 10: 1 2360 1000 1000
+CMD 32 1: 1 10170
+CMD 32 32: 0
+CMD 32 65: 1
+CMD 32 66: 0 400
+RAW x1 256B60A4
+CMD 32 20: 1
+CMD 32 22: 1
+CMD 32 31: 500
+CMD 33 23: 1 1500
+CMD 33 24: 1 1500
+CMD 33 40: 500 4000 100 500
+CMD 33 41: 1 280 120 320
+CMD 33 42: 2 320 280
+CMD 33 45: 1 320
+CMD 33 50: 500 4000 100 500
+CMD 33 51: 1 300 130 500
+CMD 33 52: 2 520 200
+CMD 33 55: 1 1800
+CMD 33 56: 1 4000
+CMD 33 57: 1 300
+CMD 33 58: 1 30
+CMD 32 23: 1 1000
+CMD 32 40: 120 500 10 20
+CMD 32 42: 2 150 220
+CMD 32 43: 0 500 1000
+CMD 32 44: 0 500 1000
+CMD 32 45: 1 200
+CMD 32 50: 200 500 10 80
+CMD 32 51: 0 250 130 500
+CMD 32 52: 3 360 300
+CMD 32 53: 3 150 200
+CMD 32 54: 3 120 160
+CMD 32 55: 1 2400
+CMD 32 56: 0 10000
+CMD 32 57: 1 100
+CMD 32 58: 0 20
+CMD 32 60: 200 4000 20 80
+CMD 32 61: 0 210 90 500
+CMD 32 62: 3 420 240
+CMD 32 63: 3 200 160
+CMD 32 64: 3 240 200
+CMD 32 65: 1
+CMD 32 66: 0 400
+CMD 32 70: 120 500 80 160
+CMD 32 71: 0 240 120 670
+CMD 32 72: 3 400 240
+CMD 32 73: 3 160 200
+CMD 32 74: 3 160 200
+CMD 32 75: 1 4000
+CMD 32 75: 0 7000
+CMD 48 12: 0
+CMD 48 13: 128 224
+CMD 32 85: 0
+CMD 48 10: -10
+VOL 92
+CMD 48 11: 0
+CMD 32 39: 0
+CMD 33 39: 0
+## menu(page)
+screen 580B37E0 backlight 515
+# item 1
+## sim_turn_left_knob(1)
+screen A5CC7AA0 backlight 515
+CMD 32 20: 0
+## sim_turn_left_knob(up)
+screen 580B37E0 backlight 515
+CMD 32 20: 1
+CMD 32 20: 0
+CMD 32 20: 1
+CMD 32 20: 0
+CMD 32 20: 1
+## sim_turn_left_knob(-1)
+screen A5CC7AA0 backlight 515
+CMD 32 20: 0
+## sim_turn_left_knob(-down)
+screen A5CC7AA0 backlight 515
+CMD 32 20: 1
+CMD 32 20: 0
+CMD 32 20: 1
+CMD 32 20: 0
+CMD 32 20: 1
+CMD 32 20: 0
+## sim_press(KEY_STEP)
+screen A5CC7AA0 backlight 515
+## sim_press(KEY_DOWN)
+screen 4C169108 backlight 515
+# item 2
+## sim_turn_left_knob(1)
+screen C1EBC3C4 backlight 515
+CMD 32 22: 0
+## sim_turn_left_knob(up)
+screen 4C169108 backlight 515
+CMD 32 22: 1
+CMD 32 22: 0
+CMD 32 22: 1
+CMD 32 22: 0
+CMD 32 22: 1
+## sim_turn_left_knob(-1)
+screen C1EBC3C4 backlight 515
+CMD 32 22: 0
+## sim_turn_left_knob(-down)
+screen C1EBC3C4 backlight 515
+CMD 32 22: 1
+CMD 32 22: 0
+CMD 32 22: 1
+CMD 32 22: 0
+CMD 32 22: 1
+CMD 32 22: 0
+## sim_press(KEY_STEP)
+screen C1EBC3C4 backlight 515
+## sim_press(KEY_DOWN)
+screen 9F3E54FC backlight 515
+# item 3
+## sim_turn_left_knob(1)
+screen F8F22E36 backlight 515
+CMD 32 31: 750
+## sim_turn_left_knob(up)
+screen F8F22E36 backlight 515
+## sim_turn_left_knob(-1)
+screen 9F3E54FC backlight 515
+CMD 32 31: 500
+## sim_turn_left_knob(-down)
+screen 29F6CDA0 backlight 515
+CMD 32 31: 0
+## sim_press(KEY_STEP)
+screen 29F6CDA0 backlight 515
+## sim_press(KEY_DOWN)
+screen 0D7E77C4 backlight 515
+# item 4
+## sim_turn_left_knob(1)
+screen DF5DB65F backlight 515
+CMD 32 32: 1
+CMD 32 90: 30 30
+CMD 32 91: 1000 1000 1300 1500
+CMD 32 92: 15 35 75 75
+CMD 32 65: 0
+RAW x1 022F7565
+## sim_turn_left_knob(up)
+screen 4455E2AB backlight 515
+CMD 32 32: 1
+CMD 32 90: 100 30
+CMD 32 91: 900 900 1100 1200
+CMD 32 92: -45 -25 5 5
+CMD 32 65: 0
+RAW x1 022F7565
+CMD 32 32: 1
+CMD 32 90: 300 10
+CMD 32 91: 700 800 1000 1000
+CMD 32 92: -95 -75 -25 -5
+CMD 32 65: 0
+RAW x1 022F7565
+## sim_turn_left_knob(-1)
+screen 425CAF48 backlight 515
+CMD 32 32: 1
+CMD 32 90: 100 30
+CMD 32 91: 900 900 1100 1200
+CMD 32 92: -45 -25 5 5
+CMD 32 65: 0
+RAW x1 022F7565
+## sim_turn_left_knob(-down)
+screen 5C1D65F4 backlight 515
+CMD 32 32: 1
+CMD 32 90: 30 30
+CMD 32 91: 1000 1000 1300 1500
+CMD 32 92: 15 35 75 75
+CMD 32 65: 0
+RAW x1 022F7565
+CMD 32 32: 0
+CMD 32 65: 1
+CMD 32 66: 0 400
+RAW x1 256B60A4
+CMD 32 66: 2 400
+## sim_press(KEY_STEP)
+screen 5C1D65F4 backlight 515
+## sim_press(KEY_DOWN)
+screen 9E76EEEC backlight 515
+# item 5
+## sim_turn_left_knob(1)
+screen F0062007 backlight 515
+CMD 32 85: 1
+## sim_turn_left_knob(up)
+screen 9E76EEEC backlight 515
+CMD 32 85: 0
+CMD 32 85: 1
+CMD 32 85: 0
+CMD 32 85: 1
+CMD 32 85: 0
+## sim_turn_left_knob(-1)
+screen F0062007 backlight 515
+CMD 32 85: 1
+## sim_turn_left_knob(-down)
+screen F0062007 backlight 515
+CMD 32 85: 0
+CMD 32 85: 1
+CMD 32 85: 0
+CMD 32 85: 1
+CMD 32 85: 0
+CMD 32 85: 1
+## sim_press(KEY_STEP)
+screen F0062007 backlight 515
+## sim_press(KEY_DOWN)
+screen EE0F6007 backlight 515
+# item 6
+## sim_turn_left_knob(1)
+screen 3FFFC8B4 backlight 515
+CMD 48 10: 0
+## sim_turn_left_knob(up)
+screen 4A02F244 backlight 515
+CMD 48 10: 10
+CMD 48 10: 20
+CMD 48 10: 30
+CMD 48 10: 40
+CMD 48 10: 50
+## sim_turn_left_knob(-1)
+screen 392BE849 backlight 515
+CMD 48 10: 40
+## sim_turn_left_knob(-down)
+screen 4D567028 backlight 515
+CMD 48 10: 30
+CMD 48 10: 20
+CMD 48 10: 10
+CMD 48 10: 0
+CMD 48 10: -10
+CMD 48 10: -20
+## sim_press(KEY_STEP)
+screen 4D567028 backlight 515
+## sim_press(KEY_DOWN)
+screen 2D956C84 backlight 515
+# item 7
+## sim_turn_left_knob(1)
+screen 51C9BC38 backlight 515
+VOL D2
+## sim_turn_left_knob(up)
+screen 2D956C84 backlight 515
+VOL 92
+VOL D2
+VOL 92
+VOL D2
+VOL 92
+## sim_turn_left_knob(-1)
+screen 51C9BC38 backlight 515
+VOL D2
+## sim_turn_left_knob(-down)
+screen 51C9BC38 backlight 515
+VOL 92
+VOL D2
+VOL 92
+VOL D2
+VOL 92
+VOL D2
+## sim_press(KEY_STEP)
+screen 51C9BC38 backlight 515
+## sim_press(KEY_DOWN)
+screen 00F96834 backlight 515
+# item 8
+## sim_turn_left_knob(1)
+screen 00F96834 backlight 515
+## sim_turn_left_knob(up)
+screen 00F96834 backlight 515
+## sim_turn_left_knob(-1)
+screen 00F96834 backlight 515
+## sim_turn_left_knob(-down)
+screen 00F96834 backlight 515
+## sim_press(KEY_STEP)
+screen 00F96834 backlight 515
+## sim_press(KEY_DOWN)
+screen C9B958C0 backlight 515
+## sim_press(KEY_UP)
+screen 00F96834 backlight 515
+## sim_press(KEY_MENU)
+screen 973EAFCE backlight 515
+## sim_press(KEY_MENU)
+screen DB7F889D backlight 515
+EEPROM 0:0 56 32 00 0F 00 00 7F 03 00 00 01 00 00 00 00 01
+EEPROM 0:16 FE 00 19 21 FC 2A 30 00 9C 40 03 02 02 01 02 02
+EEPROM 0:32 02 02 0E 01 02 0E 10
+## sim_run(300)
+screen DB7F889D backlight 515
