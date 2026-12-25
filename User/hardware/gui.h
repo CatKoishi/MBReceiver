@@ -4,42 +4,56 @@
 #include "gd32f10x.h"
 #include "stdbool.h"
 #include "rds.h"
+#include "tef668x.h"
 
 /******************************************************************************/
 
-uint8_t num2str(uint16_t num, uint8_t * str);
+//ä¸»ç•Œé¢æ˜¾ç¤ºçš„å†…å®¹
+typedef struct
+{
+	uint16_t freq;
+	uint8_t band;
+	uint16_t step;
+	uint8_t fmFilter;
+	uint8_t amFilter;
+	bool filterSelected;
+	bool squelchSelected;	//ä»¥ä¸‹ä¸‰é¡¹åªç”¨äºèˆªç©ºæ³¢æ®µ
+	uint8_t squelch;
+	bool squelchOpen;
+	int8_t rssi;
+	bool stereo;
+	bool bias;
+	uint8_t battery;	//å•ä½0.1V
+	uint8_t volume;
+	bool muted;
+	uint16_t channel;
+} GUI_MainState;
+
+//èœå•â€œè®¾å¤‡â€æ˜¾ç¤ºçš„å†…å®¹
+typedef struct
+{
+	TEF_Version tuner;
+	uint32_t uid[3];
+	uint16_t flash;		//kbyte
+	uint16_t sram;		//kbyte
+	uint16_t temperature;	//ADCè¯»æ•°
+	uint16_t vref;		//ADCè¯»æ•°
+	uint16_t lsiFreq;	//Hz
+} GUI_DeviceInfo;
+
+uint8_t num2str(uint16_t num, uint8_t * str);	//5ä½æ•°å­—ï¼Œè¿”å›æœ‰æ•ˆä½æ•°
+void stroffset(uint8_t * str);			//æ•°å­—è½¬ä¸ºASCII
 uint8_t myround(uint16_t number);
 
-void GUI_Main(uint16_t freq, uint8_t band, uint16_t step, uint8_t FMfilter, uint8_t AMfilter, int8_t RSSI, bool bias, uint8_t bat, uint8_t volume, bool stereo, bool mute, uint8_t channel, bool fsel, struct RDSData *rds, bool force);
-void GUI_Menu(uint8_t sel, bool force);
-void GUI_Menu_Display(uint8_t sel, uint8_t lumi, uint16_t BLtime, uint8_t contrast, uint16_t BLB, uint8_t bias, uint8_t fps, bool inv, bool force);
-void GUI_Menu_Audio(uint8_t sel, bool mph, bool ceq, uint8_t deempahsis, uint8_t stereo, uint8_t output, int8_t gain, bool bass, bool force);
-void GUI_Menu_Tune(uint8_t sel, uint8_t atsmode, uint8_t threshold, uint16_t fmin, uint16_t fmax, bool bias, int8_t offset, uint8_t step, bool force);
-void GUI_Menu_Memory(uint16_t sel, uint8_t band, uint8_t ch_num, uint16_t * ch_freq, bool force);
-void GUI_Menu_Device(uint8_t dsp_id,uint8_t dsp_hw1,uint8_t dsp_hw2,uint8_t dsp_sw1,uint8_t dsp_sw2,uint32_t *mcuid,uint16_t flash,uint16_t sram,uint16_t temperature,uint16_t vref,uint16_t irc40k,bool force);
-void GUI_Menu_Advance(uint8_t sel, uint8_t amnb, uint8_t fmnb, uint8_t amsm, uint8_t fmsm, uint8_t amhc, uint8_t fmhc, uint8_t fmsc, uint8_t fmsb, bool force);
+//ä»¥ä¸‹forceä¸ºtrueæ—¶é‡ç”»æ•´ä¸ªé¡µé¢ï¼Œå¦åˆ™åªæ›´æ–°å†…å®¹
+void GUI_Main(const GUI_MainState *now, struct RDSData *rds, bool force);
+void GUI_Menu_Memory(uint16_t sel, uint8_t band, uint16_t ch_num, const uint16_t *ch_freq, bool force);
+void GUI_Menu_Device(const GUI_DeviceInfo *info, bool force);
 void GUI_Menu_APO(uint16_t time, bool state, bool force);
 void GUI_Menu_About(uint8_t sel, bool force);
 void GUI_Startup(void);
-void GUI_SeekALL(uint16_t fmin, uint16_t fmax, uint16_t fnow, uint8_t number, bool force);
+void GUI_SeekALL(uint16_t fmin, uint16_t fmax, uint16_t fnow, uint16_t number, bool force);
 void GUI_SeekDIR(int8_t dir);
-void GUI_WaveGen(uint8_t wsel, uint8_t asel, uint8_t multi, uint16_t mode,uint16_t ch1f, int16_t ch1a, uint16_t ch2f, int16_t ch2a, bool force);
-// ĞèÒª¹¹½¨Ö÷Ò³
-//GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, true);
-// ĞèÒªË¢ĞÂÖ÷Ò³
-//GUI_Main(nBandFreq[nBandMode], nBandMode, nBandStep[nBandMode][nFreqStep[nBandMode]], nFMFilter, nAMFilter, nRSSI, bBIAS, BAT_Volt, nVolume, bSTIN, bMuted, nBandCh[nBandMode], bFilterSel, false);
-
-//Ö÷²Ëµ¥
-//GUI_Menu(sel, bool force);
-//²Ëµ¥¡°ÏÔÊ¾¡±
-//GUI_Menu_Display(sel, nBL, nBLTime, nContrast, bool force);
-//²Ëµ¥¡°ÒôÆµ¡±
-//GUI_Menu_Audio(sel, bFMENH, nDeemphasis, bFMST, bBASS, bool force);
-//²Ëµ¥¡°µ÷Ğ³¡±
-//GUI_Menu_Tune(sel, bATSMODE, nLowSig, bBIAS, bool force);
-//²Ëµ¥¡°¹ØÓÚ¡±
-//GUI_Menu_About(sel, bool force);
-
+void GUI_WaveGen(uint8_t wsel, uint8_t asel, uint8_t multi, uint8_t mode, uint16_t ch1f, int16_t ch1a, uint16_t ch2f, int16_t ch2a, bool force);
 
 #endif
-

@@ -2,10 +2,10 @@
 #include "init.h"
 #include "gd32f10x.h"
 #include "systick.h"
-#include "tuner.h"
+#include "radio.h"
 #include "LCD19264.h"
 #include "gui.h"
-#include "tuneradapt.h"
+#include "board.h"
 
 /******************************************************************************/
 
@@ -21,14 +21,11 @@ int main(void)
 	I2C_Init();
 	LCD_Init();
 	GUI_Startup();
-	TunerInit();
+	Radio_Init();
 	EXTI_Enable();
 	timer_enable(TIMER1);
 	timer_enable(TIMER2);
 	
-	while(1)
-	{
-		Tuner();
-	}
+	Radio_Run();
 }
 

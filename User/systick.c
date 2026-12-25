@@ -35,8 +35,8 @@ OF SUCH DAMAGE.
 #include "gd32f10x.h"
 #include "systick.h"
 
-volatile static float count_1us = 0;
-volatile static float count_1ms = 0;
+static volatile float count_1us = 0;
+static volatile float count_1ms = 0;
 
 /*!
     \brief      configure systick
@@ -51,6 +51,23 @@ void systick_config(void)
 	  
     count_1us = (float)rcu_clock_freq_get(CK_AHB)/8000000;
     count_1ms = (float)count_1us * 1000;
+
+    /* enable the DWT cycle counter for delay_cycles() */
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->CYCCNT = 0;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+}
+
+/*!
+    \brief      delay a time in CPU cycles, does not use the systick timer
+    \param[in]  count: count in CPU cycles
+    \param[out] none
+    \retval     none
+*/
+void delay_cycles(uint32_t count)
+{
+    uint32_t start = DWT->CYCCNT;
+    while(DWT->CYCCNT - start < count);
 }
 
 /*!

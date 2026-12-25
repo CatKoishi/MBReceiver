@@ -1,0 +1,31 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - run: cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake
+      - run: cmake --build build -j4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MBReceiver-gcc
+          path: |
+            build/MBReceiver.hex
+            build/MBReceiver.bin
+
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build-host
+      - run: cmake --build build-host -j4
+      - run: ctest --test-dir build-host --output-on-failure

@@ -1,22 +1,5 @@
-#include "tuneradapt.h"
-#include "at24cxx.h"
+#include "board.h"
 #include "systick.h"
-
-bool IIC_WriteByte(uint8_t Data);
-extern uint16_t nBLBaseline;
-extern uint16_t irc40k_value;
-
-/**************************************************************************************/
-
-uint32_t myabs(int32_t number)
-{
-	if(number<0)
-		return -number;
-	else
-		return number;
-}
-
-
 
 /**************************************************************************************/
 
@@ -80,11 +63,7 @@ void DAC_OutVol(uint8_t ch, uint16_t Voltage)
 		};break;
 		
 		case 2 : {	//BackLight
-			if(Voltage == 0)
-				output = 0;
-			else
-				output = (uint16_t)(10*Voltage+nBLBaseline);
-			dac_data_set(DAC1,DAC_ALIGN_12B_R, output);
+			dac_data_set(DAC1,DAC_ALIGN_12B_R, Voltage);
 			dac_software_trigger_enable(DAC1);
 		};break;
 	}
@@ -192,12 +171,32 @@ void rtc_set_alarm(uint32_t alarm)
 	nvic_irq_enable(RTC_IRQn,8,0);
 }
 
+//IRC40Kæ¯8ä¸ªå‘¨æœŸæ•èŽ·ä¸€æ¬¡ï¼Œä¸¤æ¬¡ä¹‹é—´çš„è®¡æ•°ã€‚0è¡¨ç¤ºè¿˜æ²¡æœ‰æµ‹å®Œ
+static volatile uint16_t capturePeriod;
+
+void rtc_calibration_irq(void)
+{
+	static bool second = false;
+	static uint16_t first;
+	uint16_t now = timer_channel_capture_value_register_read(TIMER4,TIMER_CH_3);
+	if(second)
+		capturePeriod = now - first;	//è®¡æ•°å™¨æº¢å‡ºæ—¶æŒ‰16ä½å›žç»•
+	else
+		first = now;
+	second = !second;
+}
+
+/**
+ * @brief  ä»¥ä¸»æ—¶é’Ÿæ ¡å‡†IRC40K
+ * @return IRC40Kçš„å®žé™…é¢‘çŽ‡ Hz
+ */
 uint16_t rtc_calibration(void)
 {
+	uint16_t osc;
 	/* init timer */
 	timer_ic_parameter_struct timer_icinitpara;
 	timer_parameter_struct timer_initpara;
-	irc40k_value = 0;
+	capturePeriod = 0;
 	
 	gpio_pin_remap_config(GPIO_TIMER4CH3_IREMAP,ENABLE);
 	
@@ -231,7 +230,7 @@ uint16_t rtc_calibration(void)
   timer_interrupt_enable(TIMER4,TIMER_INT_CH3);
 	/* TIMER4 counter enable */
 	timer_enable(TIMER4);
-	while(!irc40k_value);
+	while(!capturePeriod);
 	timer_interrupt_disable(TIMER4,TIMER_INT_CH3);
 	timer_interrupt_flag_clear(TIMER4,TIMER_INT_CH3);
 	nvic_irq_disable(TIMER4_IRQn);
@@ -240,189 +239,7 @@ uint16_t rtc_calibration(void)
 	timer_deinit(TIMER4);
 	rcu_periph_clock_disable(RCU_TIMER4);
 	
-	irc40k_value = 108000000 * 8 / irc40k_value;
-	
-	rtc_set_osc(irc40k_value);
-	
-	return irc40k_value;
+	osc = 108000000 * 8 / capturePeriod;
+	rtc_set_osc(osc);
+	return osc;
 }
-
-/**************************************************************************************/
-
-//1¼´ÊÇ1/4¸öÖÜÆÚ
-static void IIC_Delay(uint8_t i)
-{
-	uint8_t cnt = 3;
-	while(i--)
-	{
-		cnt = 3;
-		while(cnt--);
-	}
-}
-
-bool IIC_Start(uint8_t addr)
-{
-	IIC_SDA(0);
-	IIC_Delay(4);
-	IIC_SCL(0);
-	return IIC_WriteByte(addr);
-}
-
-bool IIC_Restart(uint8_t addr)
-{
-	IIC_Delay(4);
-	IIC_SDA(1);
-	IIC_Delay(4);
-	IIC_SCL(1);
-	IIC_Delay(4);
-	return IIC_Start(addr);
-}
-
-void IIC_Stop(void)
-{
-	IIC_SDA(0);
-	IIC_Delay(4);
-	IIC_SCL(1);
-	IIC_Delay(4);
-	IIC_SDA(1);
-	IIC_Delay(4);
-}
-
-bool IIC_WriteByte(uint8_t Data)
-{
-	
-	for (uint8_t m = 0x80; m != 0; m >>= 1)
-	{
-		// Ñ­»·½øÀ´µÄÊ±ºòSCL±Ø¶¨ÊÇLOW£¬³öÈ¥µÄÊ±ºòÒ²ÊÇ
-		IIC_Delay(1);
-		(m & Data) ? IIC_SDA(1) : IIC_SDA(0);
-		IIC_Delay(1);
-		IIC_SCL(1);
-		IIC_Delay(2);
-		IIC_SCL(0);
-	}
-	IIC_Delay(1);
-	IIC_SDA(1);// ÊÍ·Å×ÜÏß£¬ÎªÁË½ÓÊÕACK
-	IIC_Delay(1);
-	uint8_t rtn = READ_SDA;
-	IIC_SCL(1);
-	IIC_Delay(2);
-	IIC_SCL(0);
-	IIC_SDA(0);
-	return rtn == 0;
-}
-
-uint8_t IIC_ReadByte(bool last)
-{
-	uint8_t b = 0;
-	IIC_SDA(1);// ÊÍ·Å×ÜÏß£¬½ÓÊÕÊý¾Ý
-	for (uint8_t count = 0; count < 8; count++)
-	{
-		// Ñ­»·½øÀ´µÄÊ±ºòSCL±Ø¶¨ÊÇLOW£¬³öÈ¥µÄÊ±ºòÒ²ÊÇ
-		b <<= 1;
-		IIC_Delay(2);
-		IIC_SCL(1);
-		IIC_Delay(1);
-		while (!READ_SCL); // Ó¦¶ÔI2C Clock Stretching
-		if (READ_SDA) b |= 0x01;
-		IIC_Delay(1);
-		IIC_SCL(0);
-	}
-	(last) ? IIC_SDA(1) : IIC_SDA(0);
-	IIC_Delay(2);
-	IIC_SCL(1);
-	IIC_Delay(2);
-	IIC_SCL(0);
-	IIC_SDA(0);
-	return b;
-}
-
-//true -> ack
-bool I2C_Check(uint8_t addr)
-{
-	bool state = FALSE;
-	state = IIC_Start(addr&0xFE);
-	IIC_Stop();
-	return state;
-}
-
-void I2C_Transmit(uint8_t addr, uint8_t *data, uint16_t size)
-{
-	IIC_Start(addr&0xFE);
-	
-	for(uint16_t i = 0;i<size;i++)
-	{
-		IIC_WriteByte(data[i]);
-	}
-	
-	IIC_Stop();
-}
-
-void I2C_Receive(uint8_t addr, uint8_t *data, uint16_t size)
-{
-	uint16_t i = 0;
-	IIC_Start(addr|0x01);
-	
-	for(i = 0;i<size-1;i++)
-	{
-		data[i] = IIC_ReadByte(0);
-	}
-	data[i] = IIC_ReadByte(1);
-	
-	IIC_Stop();
-}
-
-/**************************************************************************************/
-
-void EEPROM_WriteCH(uint8_t band,uint16_t len,uint16_t * data)
-{
-	uint8_t temp[256] = {0};
-	uint16_t tempdata = 0;
-	uint16_t i =0;
-	
-	temp[0] = len;	//µÚÒ»¸öÎªÌ¨Êý
-	for (i = 0; i < len; i++)
-	{
-		tempdata = data[i];
-		temp[2*i + 1] = (uint8_t)(tempdata >> 8);
-		temp[2*i + 2] = (uint8_t)(tempdata);
-	}
-	
-	eeprom_init(band);
-	if(band == 0)
-		eeprom_write(0x80, temp, 128U);
-	else
-		eeprom_write(0x00, temp, 256U);
-}
-
-
-uint8_t EEPROM_ReadCH(uint8_t band, uint16_t *data)
-{
-	uint16_t i = 0;
-	uint8_t tempdata[256] = {0};
-	
-	eeprom_init(band);
-	if(band == 0)	//LW
-	{
-		eeprom_read(0x80, tempdata, 128U);
-	}
-	else
-	{
-		eeprom_read(0x00, tempdata, 256U);
-	}
-	
-	if(tempdata[0] > 100)
-		return 0;
-	
-	for (i = 0; i < tempdata[0]; i++)
-	{
-		data[i] = ((uint16_t)tempdata[2*i + 1]) << 8;
-		data[i] |= tempdata[2*i + 2];
-	}
-	return tempdata[0];
-}
-
-
-
-
-

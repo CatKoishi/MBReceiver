@@ -1,3 +1,5 @@
+#ifndef __RDS_H
+#define __RDS_H
 #include "stdint.h"
 
 #define BLOCK_A    14
@@ -42,9 +44,9 @@ struct RDSData
 };
 
 
+extern struct RDSData sRDSData;
+
 void RDS_Init(void);
 void DecodeRDS(struct RDSBuffer *rawdata);
 
-
-
-
+#endif

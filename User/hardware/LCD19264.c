@@ -1,40 +1,37 @@
 /****************************************************************/
 // JLX19264G-925-PN-S
-// ´®ĞĞ½Ó¿Ú
-// Çı¶¯IC : ST7525
-// Ë®Æ½ÏÔÊ¾£¬192x64ÏñËØ
-// ¹²ÓĞ6 4ĞĞ£¬8ĞĞÎªÒ»¸öpage£¬¹²ÓĞ8¸öpage£¬Ğ´ÈëÒ³Êı¾İÊ±£¬ÓÉÉÏµ½ÏÂĞ´Èë£¬¼°×îÉÏÃæµÄÏñËØ¶ÔÓ¦Êı¾İ×îµÍÎ»¡£
-// ¹²ÓĞ192ÁĞ£¬¼´192column£¬Ğ´ÈëË³ĞòÓÉ×óµ½ÓÒ£¬Ğ´Íê×îºóÒ»ÁĞ²»»á×Ô¶¯»»ĞĞ¡£
+// ä¸²è¡Œæ¥å£
+// é©±åŠ¨IC : ST7525
+// æ°´å¹³æ˜¾ç¤ºï¼Œ192x64åƒç´ 
+// å…±æœ‰6 4è¡Œï¼Œ8è¡Œä¸ºä¸€ä¸ªpageï¼Œå…±æœ‰8ä¸ªpageï¼Œå†™å…¥é¡µæ•°æ®æ—¶ï¼Œç”±ä¸Šåˆ°ä¸‹å†™å…¥ï¼ŒåŠæœ€ä¸Šé¢çš„åƒç´ å¯¹åº”æ•°æ®æœ€ä½ä½ã€‚
+// å…±æœ‰192åˆ—ï¼Œå³192columnï¼Œå†™å…¥é¡ºåºç”±å·¦åˆ°å³ï¼Œå†™å®Œæœ€åä¸€åˆ—ä¸ä¼šè‡ªåŠ¨æ¢è¡Œã€‚
 //
-// È¡Í¼ÏñÄ£Ê¹ÓÃimg2lcd£¬Êı¾İË®Æ½£¬×Ö½Ú´¹Ö±£¬×Ö½ÚÄÚÊı¾İµ¹Ğò£¬²»°üº¬Í¼ÏñÍ·Êı¾İ
-// È¡×ÖÄ£Ê¹ÓÃPctolcd2002£¬ÒõÂë£¬ÁĞĞĞÊ½£¬ÄæÏò
+// å–å›¾åƒæ¨¡ä½¿ç”¨img2lcdï¼Œæ•°æ®æ°´å¹³ï¼Œå­—èŠ‚å‚ç›´ï¼Œå­—èŠ‚å†…æ•°æ®å€’åºï¼Œä¸åŒ…å«å›¾åƒå¤´æ•°æ®
+// å–å­—æ¨¡ä½¿ç”¨Pctolcd2002ï¼Œé˜´ç ï¼Œåˆ—è¡Œå¼ï¼Œé€†å‘
 /****************************************************************/
 
 
 #include "LCD19264.h"
-#include "tuneradapt.h"
+#include "board.h"
 #include "stdint.h"
 #include "gd32f10x.h"
 #include "systick.h"
 
 /****************************************************************/
 
-void lcd_delay(uint16_t time)
-{    
-   uint16_t i=0;  
-   while(time--)
-   {
-      i=15;
-      while(i--) ;    
-   }
+//ç­‰å¾…æœ€å1å­—èŠ‚ç§»ä½è¾“å‡ºå®Œæˆï¼Œä¹‹åæ‰èƒ½æ‹‰é«˜CSæˆ–æ”¹å˜DC
+static void lcd_wait_sent(void)
+{
+	while(RESET == spi_i2s_flag_get(SPI1, SPI_FLAG_TBE));
+	while(SET == spi_i2s_flag_get(SPI1, SPI_FLAG_TRANS));
 }
 
 /****************************************************************/
 
 
 /**
- * @brief  Ğ´Ö¸Áî
- * @param  cmd Ö¸Áî
+ * @brief  å†™æŒ‡ä»¤
+ * @param  cmd æŒ‡ä»¤
  */
 void transfer_command(uint8_t cmd)
 {
@@ -42,14 +39,14 @@ void transfer_command(uint8_t cmd)
 	DC_PIN_LOW
 	while(RESET == spi_i2s_flag_get(SPI1, SPI_FLAG_TBE));
 	spi_i2s_data_transmit(SPI1, cmd);
-	lcd_delay(1);
+	lcd_wait_sent();
 	CS_PIN_HIGH
 }
 
 
 /**
- * @brief  Ğ´Êı¾İ
- * @param  data Êı¾İ
+ * @brief  å†™æ•°æ®
+ * @param  data æ•°æ®
  */
 void transfer_data(uint8_t data)
 {
@@ -57,15 +54,15 @@ void transfer_data(uint8_t data)
 	DC_PIN_HIGH
 	while(RESET == spi_i2s_flag_get(SPI1, SPI_FLAG_TBE));
 	spi_i2s_data_transmit(SPI1, data);
-	lcd_delay(1);
+	lcd_wait_sent();
 	CS_PIN_HIGH
 }
 
 
 /**
- * @brief  Ğ´¶à¸öÊı¾İ
- * @param  data Êı¾İÖ¸Õë
- * @param  length Êı¾İ³¤¶È
+ * @brief  å†™å¤šä¸ªæ•°æ®
+ * @param  data æ•°æ®æŒ‡é’ˆ
+ * @param  length æ•°æ®é•¿åº¦
  */
 void transfer_muilt_data(uint8_t * data, uint16_t length)
 {
@@ -77,34 +74,34 @@ void transfer_muilt_data(uint8_t * data, uint16_t length)
 		while(RESET == spi_i2s_flag_get(SPI1, SPI_FLAG_TBE));
 		spi_i2s_data_transmit(SPI1, data[i]);
 	}
-	lcd_delay(2);
+	lcd_wait_sent();
 	CS_PIN_HIGH
 	
 }
 
 
 /**
- * @brief  ÉèÖÃLCDÏÔ´æÖ¸Õë
- * @param  page Ò³Êı[1-8]
- * @param  column ÁĞÊı[1-192]
+ * @brief  è®¾ç½®LCDæ˜¾å­˜æŒ‡é’ˆ
+ * @param  page é¡µæ•°[1-8]
+ * @param  column åˆ—æ•°[1-192]
  */
 void lcd_address(uint8_t page,uint8_t column)
 {
-	column=column-1; //µÚ1ÁĞ£¬ÔÚLCDÇı¶¯ICÀïÊÇµÚ0ÁĞ£¬ËùÒÔÔÚÕâÀï¼õÈ¥1
-	page=page-1;		 //µÚ1Ò³£¬ÔÚLCDÇı¶¯ICÀïÊÇµÚ0Ò³£¬ËùÒÔÔÚÕâÀï¼õÈ¥1
-	transfer_command(0xB0+page); //ÉèÖÃÒ³µØÖ·¡£Ã¿Ò³ÊÇ8ĞĞ¡£Ò»¸ö»­ÃæµÄ64ĞĞ±»·Ö³É8¸öÒ³
-	transfer_command(((column>>4)&0x0f)+0x10); //ÉèÖÃÁĞµØÖ·µÄ¸ß4Î»
-	transfer_command(column&0x0f); 						 //ÉèÖÃÁĞµØÖ·µÄµÍ4Î»
+	column=column-1; //ç¬¬1åˆ—ï¼Œåœ¨LCDé©±åŠ¨ICé‡Œæ˜¯ç¬¬0åˆ—ï¼Œæ‰€ä»¥åœ¨è¿™é‡Œå‡å»1
+	page=page-1;		 //ç¬¬1é¡µï¼Œåœ¨LCDé©±åŠ¨ICé‡Œæ˜¯ç¬¬0é¡µï¼Œæ‰€ä»¥åœ¨è¿™é‡Œå‡å»1
+	transfer_command(0xB0+page); //è®¾ç½®é¡µåœ°å€ã€‚æ¯é¡µæ˜¯8è¡Œã€‚ä¸€ä¸ªç”»é¢çš„64è¡Œè¢«åˆ†æˆ8ä¸ªé¡µ
+	transfer_command(((column>>4)&0x0f)+0x10); //è®¾ç½®åˆ—åœ°å€çš„é«˜4ä½
+	transfer_command(column&0x0f); 						 //è®¾ç½®åˆ—åœ°å€çš„ä½4ä½
 }
 
 
 /**
- * @brief  Ìî³äÆÁÄ»£¨¸ß¶ÈĞèÎª8µÄ±¶Êı£©
- * @param  page ÆğÊ¼Ò³
- * @param  column ÆğÊ¼ÁĞ
- * @param  x ³¤¶È
- * @param  y ¸ß¶È
- * @param  color ÑÕÉ« 0:°×É«
+ * @brief  å¡«å……å±å¹•ï¼ˆé«˜åº¦éœ€ä¸º8çš„å€æ•°ï¼‰
+ * @param  page èµ·å§‹é¡µ
+ * @param  column èµ·å§‹åˆ—
+ * @param  x é•¿åº¦
+ * @param  y é«˜åº¦
+ * @param  color é¢œè‰² 0:ç™½è‰²
  */
 void DispFill(uint8_t page ,uint8_t column ,uint8_t x ,uint8_t y ,uint8_t color)
 {
@@ -123,12 +120,12 @@ void DispFill(uint8_t page ,uint8_t column ,uint8_t x ,uint8_t y ,uint8_t color)
 
 
 /**
- * @brief  Ğ´ÈëÈÎÒâ´óĞ¡µÄÍ¼Ïñ£¨¸ß¶ÈĞèÎª8µÄ±¶Êı£©
- * @param  page Ò³
- * @param  column ÁĞ
- * @param  x ³¤¶È
- * @param  y ¸ß¶È
- * @param  *dp Í¼ÏñÖ¸Õë
+ * @brief  å†™å…¥ä»»æ„å¤§å°çš„å›¾åƒï¼ˆé«˜åº¦éœ€ä¸º8çš„å€æ•°ï¼‰
+ * @param  page é¡µ
+ * @param  column åˆ—
+ * @param  x é•¿åº¦
+ * @param  y é«˜åº¦
+ * @param  *dp å›¾åƒæŒ‡é’ˆ
  */
 void DispPic(uint8_t page, uint8_t column, uint8_t x ,uint8_t y ,const unsigned char *dp)
 {
@@ -146,15 +143,15 @@ void DispPic(uint8_t page, uint8_t column, uint8_t x ,uint8_t y ,const unsigned 
 
 
 /**
- * @brief  ÏÔÊ¾Ò»¸öASCII×Ö·û
- * @param  page Ò³
- * @param  column ÁĞ
- * @param  ascii ×Ö·û
- * @param  font ×ÖÌå
+ * @brief  æ˜¾ç¤ºä¸€ä¸ªASCIIå­—ç¬¦
+ * @param  page é¡µ
+ * @param  column åˆ—
+ * @param  ascii å­—ç¬¦
+ * @param  font å­—ä½“
  */
 void DispChar(uint8_t page, uint8_t column, char ascii, sFONT* font)
 {
-	uint8_t i, ch;
+	uint8_t i;
 	char stdch = ascii;
 	if(stdch < 32 || stdch > 126)
 		stdch = '?';
@@ -171,11 +168,11 @@ void DispChar(uint8_t page, uint8_t column, char ascii, sFONT* font)
 
 
 /**
- * @brief  ÏÔÊ¾ASCII×Ö·û´®
- * @param  page Ò³
- * @param  column ÁĞ
- * @param  text ×Ö·û´®
- * @param  font ×ÖÌå
+ * @brief  æ˜¾ç¤ºASCIIå­—ç¬¦ä¸²
+ * @param  page é¡µ
+ * @param  column åˆ—
+ * @param  text å­—ç¬¦ä¸²
+ * @param  font å­—ä½“
  */
 void DispString(uint8_t page, uint8_t column, const char* text, sFONT* font)
 {
@@ -199,13 +196,13 @@ void DispString(uint8_t page, uint8_t column, const char* text, sFONT* font)
 
 
 /**
- * @brief  ÏÔÊ¾ASCII×Ö·û´®µÄÒ»²¿·Ö
- * @param  page Ò³
- * @param  column ÁĞ
- * @param  text ×Ö·û´®
- * @param  font ×ÖÌå
- * @param  start ÆğÊ¼×Ö·ûÎ»ºÅ
- * @param  length ÏÔÊ¾³¤¶È
+ * @brief  æ˜¾ç¤ºASCIIå­—ç¬¦ä¸²çš„ä¸€éƒ¨åˆ†
+ * @param  page é¡µ
+ * @param  column åˆ—
+ * @param  text å­—ç¬¦ä¸²
+ * @param  font å­—ä½“
+ * @param  start èµ·å§‹å­—ç¬¦ä½å·
+ * @param  length æ˜¾ç¤ºé•¿åº¦
  */
 void DispStringPart(uint8_t page, uint8_t column, const char* text, sFONT* font, uint16_t start, uint16_t length)
 {
@@ -235,35 +232,20 @@ void DispStringPart(uint8_t page, uint8_t column, const char* text, sFONT* font,
 }
 
 
-void DispNumber(uint8_t page, uint8_t column, int32_t number, sFONT* font, uint8_t length)
-{
-	int32_t num = number;
-	uint8_t x = column;
-}
-
 /****************************************************************/
 
 /**
- * @brief  LCD±³¹âÄ£Ê½
- * @param  lumi 0-100 ±³¹âÇ¿¶È
- */
-void DispBacklight(uint8_t lumi)
-{
-	DAC_OutVol(2, lumi);	//±³¹â¿ªÆô
-}
-
-/**
- * @brief  LCD¶Ô±È¶È
+ * @brief  LCDå¯¹æ¯”åº¦
  * @param  contrast 0-255/norm:121
  */
 void DispContrast(uint8_t contrast)
 {
-	transfer_command(0x81); //µ÷¶Ô±È¶È
-	transfer_command(contrast); //µ÷¶Ô±È¶ÈµÄÖµ£¬¿ÉÉèÖÃ·¶Î§0x00¡«0xFF
+	transfer_command(0x81); //è°ƒå¯¹æ¯”åº¦
+	transfer_command(contrast); //è°ƒå¯¹æ¯”åº¦çš„å€¼ï¼Œå¯è®¾ç½®èŒƒå›´0x00ï½0xFF
 }
 
 /**
- * @brief  LCDÆ«Ñ¹
+ * @brief  LCDåå‹
  * @param  bias	0->1/6, 1->1/7, 2->1/8, 3->1/9
  */
 void DispBias(uint8_t bias)
@@ -276,7 +258,7 @@ void DispBias(uint8_t bias)
 }
 
 /**
- * @brief  ÆÁÄ»É¨ÃèËÙ¶È
+ * @brief  å±å¹•æ‰«æé€Ÿåº¦
  * @param  fps 0->76fps, 1->95fps, 2->132fps, 3->168fps
  */
 void DispFrame(uint8_t fps)
@@ -289,7 +271,7 @@ void DispFrame(uint8_t fps)
 }
 
 /**
- * @brief  ÆÁÄ»·´ÏÔ
+ * @brief  å±å¹•åæ˜¾
  * @param  inv true->Inverse display
  */
 void DispInverse(bool inv)
@@ -301,24 +283,24 @@ void DispInverse(bool inv)
 }
 
 /**
- * @brief  LCDµçÔ´Ä£Ê½
- * @param  mode 0:Õı³£ÏÔÊ¾ 1:¹Ø±ÕÄ£Ê½
+ * @brief  LCDç”µæºæ¨¡å¼
+ * @param  mode 0:æ­£å¸¸æ˜¾ç¤º 1:å…³é—­æ¨¡å¼
  */
 void DispPower(uint8_t mode)
 {
 	if(mode == 0)
-		transfer_command(0xAF);	//PD = 1 ÍË³öÊ¡µçÄ£Ê½
+		transfer_command(0xAF);	//PD = 1 é€€å‡ºçœç”µæ¨¡å¼
 	else if (mode ==1)
 	{
-		transfer_command(0xAE);	//PD = 0 Ê¡µçÄ£Ê½
-		DispBacklight(0);		//¹Ø±Õ±³¹â
+		transfer_command(0xAE);	//PD = 0 çœç”µæ¨¡å¼
+		DAC_OutVol(BLSIG_CH, 0);	//å…³é—­èƒŒå…‰
 	}
-	delay_ms(300);	//×îĞ¡250msÒÔ¹Ø±Õ»ò¿ªÆôLCDÉıÑ¹µçÂ·
+	delay_ms(300);	//æœ€å°250msä»¥å…³é—­æˆ–å¼€å¯LCDå‡å‹ç”µè·¯
 }
 
 
 /**
- * @brief  LCD³õÊ¼»¯
+ * @brief  LCDåˆå§‹åŒ–
  */
 void LCD_Init()
 {
@@ -327,18 +309,18 @@ void LCD_Init()
 	delay_ms(100);
 	RST_PIN_HIGH
 	delay_ms(200);
-	transfer_command(0xE2); //Èí¸´Î»
+	transfer_command(0xE2); //è½¯å¤ä½
 	delay_ms(200);
 	transfer_command(0x2F);
 	delay_ms(200);
-	transfer_command(0xA0); //Ë¢ĞÂÂÊ76fps
-	transfer_command(0xEB); //1/9 Æ«Ñ¹±È£¨bias£©
-	transfer_command(0xC4); //ĞĞÁĞÉ¨ÃèË³Ğò£º´ÓÉÏµ½ÏÂ
-	transfer_command(0x81); //Î¢µ÷¶Ô±È¶È
-	transfer_command(0x79); //Î¢µ÷¶Ô±È¶ÈµÄÖµ£¬¿ÉÉèÖÃ·¶Î§0x00¡«0xFF
-	DispFill(1,1,192,64,0);	//Çå¿ÕÏÔ´æ
-	transfer_command(0xAF); //¿ªÏÔÊ¾
-	DAC_Start(2);
+	transfer_command(0xA0); //åˆ·æ–°ç‡76fps
+	transfer_command(0xEB); //1/9 åå‹æ¯”ï¼ˆbiasï¼‰
+	transfer_command(0xC4); //è¡Œåˆ—æ‰«æé¡ºåºï¼šä»ä¸Šåˆ°ä¸‹
+	transfer_command(0x81); //å¾®è°ƒå¯¹æ¯”åº¦
+	transfer_command(0x79); //å¾®è°ƒå¯¹æ¯”åº¦çš„å€¼ï¼Œå¯è®¾ç½®èŒƒå›´0x00ï½0xFF
+	DispFill(1,1,192,64,0);	//æ¸…ç©ºæ˜¾å­˜
+	transfer_command(0xAF); //å¼€æ˜¾ç¤º
+	DAC_Start(BLSIG_CH);
 	delay_ms(5);
 }
 

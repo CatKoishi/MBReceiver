@@ -6,6 +6,7 @@
 #include "main.h"
 #include "font.h"
 #include "gd32f10x.h"
+#include "stdbool.h"
 
 #define LCD_RST_PIN		GPIO_PIN_6
 #define LCD_RST_PORT	GPIOC
@@ -31,7 +32,6 @@ void DispChar(uint8_t page, uint8_t column, char ascii, sFONT* font);
 void DispString(uint8_t page, uint8_t column, const char* text, sFONT* font);
 void DispStringPart(uint8_t page, uint8_t column, const char* text, sFONT* font, uint16_t start, uint16_t length);
 
-void DispBacklight(uint8_t lumi);
 void DispContrast(uint8_t contrast);
 void DispBias(uint8_t bias);
 void DispFrame(uint8_t fps);
