@@ -10,7 +10,7 @@ set(TEST_INCLUDES ${APP_INCLUDE_DIRS})
 list(TRANSFORM TEST_INCLUDES PREPEND ${CMAKE_SOURCE_DIR}/)
 
 add_executable(sim_tests ${TEST_SOURCES} sim/sim.c 
-  test_main.c test_defects.c test_ui.c test_air.c test_soft_i2c.c)
+  test_main.c test_defects.c test_ui.c test_air.c test_channels.c test_soft_i2c.c)
 target_include_directories(sim_tests PRIVATE sim ${TEST_INCLUDES})
 target_include_directories(sim_tests SYSTEM PRIVATE
   ${CMAKE_SOURCE_DIR}/Firmware/GD32F10x_standard_peripheral/Include

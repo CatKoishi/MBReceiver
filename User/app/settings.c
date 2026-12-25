@@ -8,10 +8,11 @@
 	         0x40-0x49  波段、前4个波段的频率、音量
 	         0x4A-0x4B  航空波段频率
 	         0x50-0x57  航空波段设置
-	         0x80-0xFF  LW存台
+	         0x80-0xA8  LW存台
 	block 1  0x00-0x7F  MW存台
-	         0x80-0xFF  航空波段存台
+	         0x80-0xE4  航空波段存台
 	block 2-3           SW、FM存台
+	其余位置在SW存台较多时使用，见channels.c
 	多字节数据高位在前
 */
 #define SETTINGS_ADDR	0x00

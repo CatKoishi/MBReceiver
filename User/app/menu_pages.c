@@ -21,6 +21,8 @@ static bool ExitPressed(void)
 
 /****************************Memory****************************/
 
+#define MEMORY_PAGE	32	//每页显示的台数
+
 //没有存台时的提示
 static void ShowEmptyMemory(void)
 {
@@ -33,7 +35,7 @@ static void ShowEmptyMemory(void)
 }
 
 //显示并试听第sel个台。Jump模式只适用于FM
-static void ShowMemory(const ChannelList *list, uint8_t sel, bool force)
+static void ShowMemory(const ChannelList *list, uint16_t sel, bool force)
 {
 	Radio_Tune(Radio_IsAM() ? Preset : Jump, list->freq[sel]);
 	GUI_Menu_Memory(sel + 1, gRadio.band, list->num, list->freq, force);
@@ -42,7 +44,7 @@ static void ShowMemory(const ChannelList *list, uint8_t sel, bool force)
 void Page_Memory(void)
 {
 	const ChannelList *list = &gChannels[gRadio.band];
-	uint8_t sel = 0;
+	uint16_t sel = 0;
 	
 	if(list->num == 0)
 	{
@@ -62,6 +64,18 @@ void Page_Memory(void)
 				sel--;
 			else if(dir > 0 && sel < list->num - 1)
 				sel++;
+			ShowMemory(list, sel, false);
+		}
+		
+		//上下键翻页
+		if(Input_TakeKey(KEY_U) != 0 && sel > 0)
+		{
+			sel = (sel > MEMORY_PAGE) ? sel - MEMORY_PAGE : 0;
+			ShowMemory(list, sel, false);
+		}
+		if(Input_TakeKey(KEY_D) != 0 && sel < list->num - 1)
+		{
+			sel = (sel + MEMORY_PAGE < list->num) ? sel + MEMORY_PAGE : list->num - 1;
 			ShowMemory(list, sel, false);
 		}
 		

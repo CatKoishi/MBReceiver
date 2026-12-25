@@ -314,8 +314,16 @@ void GUI_Main(const GUI_MainState *now, struct RDSData *rds, bool force)
 	if(now->channel != last.channel || force)
 	{
 		num2str(now->channel,ch);
-		DispPic(7,93,8,16,NUM16+ch[3]*16);
-		DispPic(7,101,8,16,NUM16+ch[4]*16);
+		uint8_t *digit = &ch[3];
+		if(now->channel >= 100)		// 第3位数字
+		{
+			digit = &ch[2];
+			DispPic(7,109,8,16,NUM16+ch[4]*16);
+		}
+		else
+			DispFill(7,109,8,16,0);
+		DispPic(7,93,8,16,NUM16+digit[0]*16);
+		DispPic(7,101,8,16,NUM16+digit[1]*16);
 	}
 	
 	// 刷新静音标记
@@ -371,7 +379,7 @@ void GUI_Main(const GUI_MainState *now, struct RDSData *rds, bool force)
 }
 
 //菜单“存储”。sel从1开始
-void GUI_Menu_Memory(uint16_t sel, uint8_t band, uint8_t ch_num, const uint16_t *ch_freq, bool force)
+void GUI_Menu_Memory(uint16_t sel, uint8_t band, uint16_t ch_num, const uint16_t *ch_freq, bool force)
 {
 	uint8_t ch[7] = {0,0,0,0,0,0,0};
 	uint8_t i,j,len;
@@ -389,14 +397,7 @@ void GUI_Menu_Memory(uint16_t sel, uint8_t band, uint8_t ch_num, const uint16_t 
 		vpage = 0xFF;
 	}
 	
-	if(sel<=32)
-		page = 0;
-	else if(sel<=64)
-		page = 1;
-	else if(sel<=96)
-		page = 2;
-	else if(sel<=128)
-		page = 3;
+	page = (sel - 1) / 32;
 	
 	if(page != vpage)
 	{
@@ -631,18 +632,18 @@ void GUI_Startup(void)
 	}
 }
 
-void GUI_SeekALL(uint16_t fmin, uint16_t fmax, uint16_t fnow, uint8_t number, bool force)
+void GUI_SeekALL(uint16_t fmin, uint16_t fmax, uint16_t fnow, uint16_t number, bool force)
 {
 	uint8_t ch[6] = {0,0,0,0,0,0};
 	const unsigned char TAB[4] = {0x7E,0x42,0x42,0x7E}; 
 	static uint8_t vpercent = 100;
-	static uint8_t vnumber = 100;
+	static uint16_t vnumber = 0xFFFF;
 	
 	uint8_t percent = 50*(fnow-fmin)/(fmax-fmin);
 	
 	if(force == true)
 	{
-		vnumber = 100;
+		vnumber = 0xFFFF;
 		DispString(8,161,"C000",&Font8);
 		DispPic(8,77,2,8,TAB);
 		DispPic(8,131,2,8,TAB+2);
@@ -667,6 +668,7 @@ void GUI_SeekALL(uint16_t fmin, uint16_t fmax, uint16_t fnow, uint8_t number, bo
 void GUI_SeekDIR(int8_t dir)
 {
 	static uint8_t count = 0;
+	DispFill(7,109,8,16,0);		// 频道序号的第3位
 	if(dir == 1)
 	{
 		if(count == 0)
