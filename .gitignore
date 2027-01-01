@@ -1,2 +1,12 @@
 Hardware/*
-User/project/Objects/*
+
+# Keil 编译产物和个人界面配置
+User/project/Objects/
+User/project/Listings/
+*.uvguix.*
+
+# CMake 编译目录
+build*/
+
+# 编辑器
+.vscode/

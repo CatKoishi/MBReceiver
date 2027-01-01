@@ -1,6 +1,7 @@
 #include "init.h"
 #include "gd32f10x.h"
 #include "systick.h"
+#include "tuner_bus.h"
 
 
 void SYS_Init(void)
@@ -14,12 +15,11 @@ void SYS_Init(void)
 	rcu_periph_clock_enable(RCU_AF);
 	rcu_periph_clock_enable(RCU_TIMER1);
 	rcu_periph_clock_enable(RCU_TIMER2);
+	rcu_periph_clock_enable(RCU_TIMER3);
 	rcu_periph_clock_enable(RCU_ADC0);
 	rcu_adc_clock_config(RCU_CKADC_CKAPB2_DIV16);
 	rcu_periph_clock_enable(RCU_DAC);
 	rcu_periph_clock_enable(RCU_SPI1);
-	//rcu_periph_clock_enable(RCU_I2C0);
-	//rcu_periph_clock_enable(RCU_I2C1);
 	rcu_periph_clock_enable(RCU_BKPI);
 	rcu_periph_clock_enable(RCU_PMU);
 	delay_ms(5);
@@ -29,7 +29,7 @@ void SYS_Init(void)
 void GPIO_Init(void)
 {
 	/******************************GPIO INPUT***********************************/
-	gpio_pin_remap_config(GPIO_SWJ_SWDPENABLE_REMAP, ENABLE);//���ؿ�NJTRST���ŵ�����ͨI/O��
+	gpio_pin_remap_config(GPIO_SWJ_SWDPENABLE_REMAP, ENABLE);//下载口NJTRST引脚当做普通I/O口
 	
 	//UP,MENU,B1,S1,A1 -> PB3,4,5,6,7
 	gpio_init(GPIOB, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_2MHZ, GPIO_PIN_3 | GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7);
@@ -81,7 +81,7 @@ void GPIO_Init(void)
 	//gpio_pin_remap_config(GPIO_I2C0_REMAP, ENABLE);
 	GPIO_BOP(GPIOB) = GPIO_PIN_8 | GPIO_PIN_9;
 	gpio_init(GPIOB, GPIO_MODE_OUT_OD, GPIO_OSPEED_2MHZ, GPIO_PIN_8 | GPIO_PIN_9);
-	//PB10,11 -> I2C1_SCL,SDA
+	//PB10,11 -> I2C1_SCL,SDA，使用硬件I2C时由HwI2C_Init()改为复用功能
 	GPIO_BOP(GPIOB) = GPIO_PIN_10 | GPIO_PIN_11;
 	gpio_init(GPIOB, GPIO_MODE_OUT_OD, GPIO_OSPEED_2MHZ, GPIO_PIN_10 | GPIO_PIN_11);
 	
@@ -91,7 +91,7 @@ void GPIO_Init(void)
 //TIMER 0-7
 void Timer_Init(void)
 {
-	timer_parameter_struct htim1,htim2;
+	timer_parameter_struct htim1,htim2,htim3;
 	
 	timer_deinit(TIMER1);
 	htim1.prescaler = 108-1;
@@ -116,6 +116,17 @@ void Timer_Init(void)
 	nvic_irq_enable(TIMER2_IRQn, 4U, 0U);
 	timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
 	timer_interrupt_enable(TIMER2, TIMER_INT_UP);
+	
+	//TIMER3为1us的自由计数器，用于收音芯片的总线，见hw_i2c.h。开机后一直运行
+	timer_deinit(TIMER3);
+	htim3.prescaler = 108-1;
+	htim3.alignedmode = TIMER_COUNTER_EDGE;
+	htim3.counterdirection = TIMER_COUNTER_UP;
+	htim3.period = 65535;
+	htim3.clockdivision = TIMER_CKDIV_DIV1;
+	timer_init(TIMER3, &htim3);
+	timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);
+	timer_enable(TIMER3);
 }
 
 
@@ -195,20 +206,10 @@ void SPI_Init(void)
 }
 
 
-//I2C0,1
+//I2C1 -> 耳放、收音芯片。EEPROM使用软件I2C
 void I2C_Init(void)
 {
-//	//I2C0 -> EEPROM
-//	i2c_clock_config(I2C0, 400000U, I2C_DTCY_2);
-//	i2c_mode_addr_config(I2C0, I2C_I2CMODE_ENABLE, I2C_ADDFORMAT_7BITS, 0xA0);
-//	i2c_enable(I2C0);
-//	i2c_ack_config(I2C0, I2C_ACK_ENABLE);
-	
-//	//I2C1 -> DAC,TUNER
-//	i2c_clock_config(I2C1, 400000U, I2C_DTCY_2);
-//	i2c_mode_addr_config(I2C1, I2C_I2CMODE_ENABLE, I2C_ADDFORMAT_7BITS, 0xC8);
-//	i2c_enable(I2C1);
-//	i2c_ack_config(I2C1, I2C_ACK_ENABLE);
+	TunerBus_Init();
 }
 
 void RTC_Init(void)

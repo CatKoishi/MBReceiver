@@ -105,7 +105,6 @@ uint8_t CheckGroupType(struct RDSBuffer *rawdata)
 
 void RDS_Init(void)
 {
-	uint8_t i = 0;
 	sRDSData.PI = 0;
 	oldpi = 0;
 	FillStr(sRDSData.PTY, 9, ' ');

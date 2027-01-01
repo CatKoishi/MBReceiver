@@ -3,20 +3,11 @@
 
 #include "gd32f10x.h"
 
-//=========¡¾ÅäÖÃI2C×ÜÏßµÄĞÅºÅ¶ÁĞ´¡¿========
-/* ÉèÖÃSCLºÍSDAÊä³ö£¬¶ÁÈ¡µçÆ½ */
-#define EEP_SCL(n) ( n ? (GPIO_BOP(GPIOB) = GPIO_PIN_8) : (GPIO_BC(GPIOB) = GPIO_PIN_8))
-#define EEP_SDA(n) ( n ? (GPIO_BOP(GPIOB) = GPIO_PIN_9) : (GPIO_BC(GPIOB) = GPIO_PIN_9))
-#define READ_EEP_SCL	gpio_input_bit_get(GPIOB,GPIO_PIN_8)
-#define READ_EEP_SDA	gpio_input_bit_get(GPIOB,GPIO_PIN_9)
-//==========================================
+//AT24C08ï¼šå…±1024å­—èŠ‚ï¼Œåˆ†4ä¸ªblockï¼Œæ¯ä¸ªblock 256å­—èŠ‚ï¼Œæ¯é¡µ16å­—èŠ‚
+#define EEPROM_PAGE_SIZE	16
 
-#define I2C_PAGE_SIZE           16
-
-void eeprom_init(uint8_t block);
-void eeprom_byte_write(uint8_t addr, uint8_t *data, uint8_t size);
-void eeprom_write(uint8_t addr, uint8_t *data, uint16_t size);
-void eeprom_read(uint8_t addr, uint8_t *data, uint16_t size);
-
+//è¯»å†™ä¸èƒ½è·¨block
+void eeprom_write(uint8_t block, uint8_t addr, const uint8_t *data, uint16_t size);
+void eeprom_read(uint8_t block, uint8_t addr, uint8_t *data, uint16_t size);
 
 #endif  /* AT24CXX_H */
